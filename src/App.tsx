@@ -6,6 +6,7 @@ import { formatWorkforce, formatPay, formatPercent, getMetricValue } from './lib
 import { getVerdictColor, verdictLabels, verdictLegendItems, formalityLegendItems } from './lib/colors';
 import { exportPromptMd } from './lib/exportMd';
 import CanvasTreemap from './components/CanvasTreemap';
+import EditorialAboutSection from './components/EditorialAboutSection';
 
 // ── Constants ────────────────────────────────────────────────
 
@@ -32,12 +33,6 @@ const LIGHT = {
   bg: '#F8F9FA', border: '#E5E7EB', text: '#1F2937',
   muted: '#6B7280', faint: '#9CA3AF', inputBg: '#FFFFFF', hover: '#F0F1F3',
 };
-
-const ABOUT_BLOCKS = [
-  { title: 'About This Research Tool', body: "This is an interactive research visualizer mapping 160+ Indian occupations structured on NCO-2015 codes and calibrated to India's 147.7 Crore population / 64.33 Crore workforce (MoSPI PLFS 2025–Oct 2026, QBUSE Nov 2026, NITI Aayog, and the Dec 2026 Parliamentary AI Report). Each rectangle's area is proportional to employment. Color toggles between AI Exposure, AI Verdict (Improved vs. Disrupted), Hiring Outlook, Median Pay (₹ LPA), and Education/Formality. Click any tile to inspect why AI improves or disrupts it. This is not an official government forecast — it is an open exploratory tool." },
-  { title: 'LLM-Powered Scoring & Re-Coloring', body: "Inspired by github.com/karpathy/jobs, occupations are scored with transparent rubrics (and exportable via prompt.md) so you can re-score the same Indian workforce by any lens — digital AI exposure, humanoid robotics ROI, global offshoring risk, vernacular voice-AI upside, or climate resilience." },
-  { title: 'Caveat on Digital AI Exposure Scores', body: "Scores are rough analytical estimates, not guarantees. A high score does NOT mean a job disappears. Senior software architects score ~9/10 because AI transforms their daily workflow — yet higher productivity can expand demand. Scores cannot fully predict demand elasticity, India's wage-vs-robotics economics, regulatory mandates, or preference for human trust. Many high-exposure roles will be reshaped, not replaced." },
-];
 
 // ── Helpers ──────────────────────────────────────────────────
 
@@ -150,7 +145,6 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
   const [dark, setDark] = useState(true);
-  const [sidebarView, setSidebarView] = useState<'summary' | 'about'>('summary');
   const [tierFilter, setTierFilter] = useState<string | null>(null);
 
   const theme = dark ? DARK : LIGHT;
@@ -219,18 +213,19 @@ export default function App() {
 
   const handleSelect = useCallback((id: string) => {
     setSelectedId(id);
-    setSidebarView('summary');
   }, []);
 
   const handleBack = useCallback(() => {
     setSelectedId(null);
-    setSidebarView('summary');
+  }, []);
+
+  const scrollToAbout = useCallback(() => {
+    document.getElementById('about-and-prompt')?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
   // ── Render ─────────────────────────────────────────────────
 
   const showRoleDetail = !!selectedOccupation;
-  const showAbout = !showRoleDetail && sidebarView === 'about';
 
   return (
     <div className="h-screen min-h-[680px] flex overflow-hidden" style={{ background: theme.bg, color: theme.text, fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}>
@@ -331,23 +326,23 @@ export default function App() {
               </div>
             )}
           </div>
-        ) : showAbout ? (
-          /* ── About / Research Notes View ── */
-          <div className="p-4 space-y-4">
-            <button onClick={() => setSidebarView('summary')} className="text-[12px] hover:opacity-80 transition-opacity" style={{ color: theme.muted }}>← Back to summary</button>
-            {ABOUT_BLOCKS.map(block => (
-              <div key={block.title}>
-                <h3 className="text-[12px] font-semibold mb-1" style={{ color: theme.text }}>{block.title}</h3>
-                <p className="text-[11px] leading-relaxed" style={{ color: theme.muted }}>{block.body}</p>
-              </div>
-            ))}
-          </div>
         ) : (
           /* ── Summary View ── */
           <div className="p-4 space-y-4">
             {/* Title */}
             <div>
-              <h1 className="text-[15px] font-semibold leading-tight" style={{ color: theme.text }}>India Job Market Visualizer</h1>
+              <div className="flex items-baseline justify-between gap-2">
+                <h1 className="text-[15px] font-semibold leading-tight" style={{ color: theme.text }}>India Job Market Visualizer</h1>
+                <a
+                  href="https://github.com/DarshK18/India-Job-Market-Visualizer.git"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] underline underline-offset-2 shrink-0 hover:opacity-80 transition-opacity"
+                  style={{ color: theme.muted }}
+                >
+                  GitHub
+                </a>
+              </div>
               <p className="text-[10px] mt-1" style={{ color: theme.faint }}>180+ occupations · 64.3 Cr workforce · 2027–28</p>
             </div>
 
@@ -451,7 +446,16 @@ export default function App() {
 
             {/* Footer */}
             <div className="pt-2 border-t flex items-center justify-between text-[10px]" style={{ borderColor: theme.border }}>
-              <button onClick={() => setSidebarView('about')} className="hover:opacity-80 transition-opacity" style={{ color: theme.faint }}>About</button>
+              <button onClick={scrollToAbout} className="hover:opacity-80 transition-opacity" style={{ color: theme.faint }}>About &amp; Prompt</button>
+              <a
+                href="https://github.com/DarshK18/India-Job-Market-Visualizer.git"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:opacity-80 transition-opacity"
+                style={{ color: theme.faint }}
+              >
+                GitHub
+              </a>
               <button onClick={() => exportPromptMd(INDIA_OCCUPATIONS, year)} className="hover:opacity-80 transition-opacity" style={{ color: theme.faint }}>Export</button>
               <button onClick={() => setDark(!dark)} className="hover:opacity-80 transition-opacity" style={{ color: theme.faint }}>{dark ? 'Light' : 'Dark'}</button>
             </div>
@@ -460,17 +464,21 @@ export default function App() {
       </aside>
 
       {/* ── Right Main Area ── */}
-      <main className="flex-1 h-full min-h-[640px] relative overflow-hidden">
-        <CanvasTreemap
-          occupations={filteredOccupations}
-          activeLayer={activeLayer}
-          year={year}
-          areaScale={areaScale}
-          selectedId={selectedId}
-          onSelect={handleSelect}
-          onHover={handleHover}
-          bgColor={theme.bg}
-        />
+      <main className="flex-1 h-full overflow-y-auto relative">
+        <div className="h-full min-h-[640px] relative">
+          <CanvasTreemap
+            occupations={filteredOccupations}
+            activeLayer={activeLayer}
+            year={year}
+            areaScale={areaScale}
+            selectedId={selectedId}
+            onSelect={handleSelect}
+            onHover={handleHover}
+            bgColor={theme.bg}
+          />
+        </div>
+
+        <EditorialAboutSection dark={dark} />
 
         {/* Inline floating tooltip */}
         {tooltip && (
