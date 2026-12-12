@@ -1,0 +1,98 @@
+import type { CompactRole } from './hydrateOccupations';
+
+// ═══════════════════════════════════════════════════════════════
+//  SHARD 1 — 80 urban / tech / GCC / BPO / finance / healthcare /
+//  creative & education roles as compact tuples
+// ═══════════════════════════════════════════════════════════════
+
+export const SHARD_URBAN_80: CompactRole[] = [
+  // ── Div 0 — IT, Software & AI/GCCs (22 roles) ──
+  ['3120', 'AI/ML Engineer', 0, 8.5, 22, 7, 8, 18, 22, 'E', 'R', 85, 3, 'Bengaluru,Hyderabad,Pune,Chennai', 'AI-native role at ML-product intersection; demand outpaces supply', 'India GCC boom absorbs talent; Indic dataset gaps slow localisation'],
+  ['3121', 'MLOps Engineer', 0, 4.2, 19, 6, 7.5, 15, 20, 'E', 'R', 80, 3, 'Bengaluru,Hyderabad,Gurugram', 'ML infrastructure roles emerge as model deployment scales', 'GPU supply constraints in India limit deployment velocity'],
+  ['3122', 'LLM Eval/Red-Team Engineer', 0, 1.8, 24, 7, 8.5, 25, 30, 'E', 'R', 85, 3, 'Bengaluru,San Francisco,Hyderabad', 'AI safety & evaluation becomes a distinct discipline', 'Talent pool is tiny; India needs dedicated safety training programs'],
+  ['3123', 'Prompt/Agentic Workflow Engineer', 0, 2.5, 16, 7, 8, 20, 28, 'E', 'R', 80, 2, 'Bengaluru,Pune,Delhi-NCR', 'Agentic workflow design creates new senior IC tracks', 'Rapidly evolving tooling makes skill half-life very short'],
+  ['2513', 'Staff Backend Architect', 0, 6.8, 35, 8, 9, 8, 12, 'I', 'R', 85, 3, 'Bengaluru,Hyderabad,Pune', 'AI copilots boost throughput; architects gain leverage over larger systems', 'India GCC senior talent poached by US remote roles'],
+  ['2514', 'Frontend/React Developer', 0, 14.5, 9, 6, 7.5, 5, 8, 'I', 'R', 80, 2, 'Bengaluru,Pune,Gurugram', 'AI copilots boost coding throughput 40-60%', 'React ecosystem churn makes skill maintenance costly'],
+  ['2515', 'Mobile (Android/iOS) Developer', 0, 9.2, 11, 5, 7, 6, 10, 'I', 'R', 80, 2, 'Bengaluru,Hyderabad,Pune', 'AI-assisted UI generation accelerates mobile dev cycles', 'Indic language app demand creates niche opportunities'],
+  ['2516', 'Junior Boilerplate Coder', 0, 22, 5, 8, 9.5, -8, -15, 'D', 'R', 75, 2, 'Bengaluru,Pune,Indore', 'LLMs generate boilerplate at zero cost; junior demand compresses', 'India fresher hiring drops 30% as AI tools mature'],
+  ['2517', 'Manual QA Tester', 0, 11.5, 4.5, 7, 9, -5, -12, 'D', 'R', 70, 2, 'Bengaluru,Chennai,Pune', 'Automated testing reduces manual QA headcount', 'Tier-2 service firms resist reskilling investment'],
+  ['2518', 'Automation/SDET QA', 0, 5.8, 10, 5, 6.5, 10, 15, 'I', 'R', 80, 2, 'Bengaluru,Hyderabad,Pune', 'AI-augmented test generation scales QA throughput', 'Shift from manual to automation requires significant reskilling'],
+  ['3124', 'Cloud Solutions Architect', 0, 4.5, 28, 6, 7.5, 15, 20, 'I', 'R', 85, 3, 'Bengaluru,Hyderabad,Gurugram', 'Cloud + AI integration drives architect demand', 'AWS/Azure/GCP certification costs barrier for India talent'],
+  ['3125', 'Site Reliability Engineer', 0, 3.8, 20, 5, 6.5, 12, 18, 'I', 'R', 85, 3, 'Bengaluru,Pune,Chennai', 'AI-driven incident response reduces MTTR', '24/7 on-call culture causes burnout in India GCCs'],
+  ['3126', 'Data Engineer', 0, 7.2, 14, 5, 7, 10, 15, 'I', 'R', 80, 2, 'Bengaluru,Hyderabad,Pune', 'AI pipelines scale data engineering capacity', 'Data quality & governance gaps in Indian enterprises'],
+  ['3127', 'Analytics Engineer', 0, 4.8, 15, 6, 7.5, 12, 18, 'I', 'R', 80, 2, 'Bengaluru,Gurugram,Mumbai', 'AI-augmented analytics democratise insight generation', 'dbt/Snowflake ecosystem skills in short supply'],
+  ['3128', 'BI/Dashboard Analyst', 0, 8.5, 8, 5, 7, 3, 6, 'I', 'R', 75, 2, 'Mumbai,Bengaluru,Delhi-NCR', 'Natural-language BI reduces manual dashboard work', 'Excel-to-BI transition slow in traditional Indian firms'],
+  ['3129', 'Cybersecurity/SOC Analyst', 0, 5.5, 12, 4, 6, 15, 22, 'I', 'R', 85, 3, 'Bengaluru,Gurugram,Pune', 'AI threat detection scales SOC coverage', 'India CERT-In mandates drive hiring regardless of AI'],
+  ['3130', 'Embedded/Firmware Engineer', 0, 3.2, 13, 3, 4.5, 5, 8, 'P', 'R', 70, 3, 'Bengaluru,Pune,Chennai', 'Physical-hardware integration insulates from AI', 'India semiconductor ecosystem still nascent'],
+  ['3131', 'SAP/ERP Functional Consultant', 0, 6.5, 16, 5, 6.5, 3, 6, 'I', 'R', 80, 3, 'Bengaluru,Gurugram,Mumbai', 'AI-augmented ERP configuration speeds delivery', 'Legacy SAP skills aging; S/4HANA migration creates demand'],
+  ['3132', 'Legacy Mainframe Maintainer', 0, 2.8, 14, 4, 5, -10, -18, 'D', 'R', 65, 3, 'Mumbai,Bengaluru,Chennai', 'Mainframe retirements accelerate; AI migration tools mature', 'Banks resist migration due to regulatory risk'],
+  ['3133', 'UI/UX Product Designer', 0, 5.2, 13, 5, 7, 8, 12, 'I', 'R', 85, 2, 'Bengaluru,Mumbai,Gurugram', 'AI design tools accelerate prototyping', 'India design talent shortage; product thinking gap'],
+  ['3134', 'GPU Data Centre Ops', 0, 1.5, 11, 2, 3, 15, 25, 'P', 'R', 75, 2, 'Mumbai,Chennai,Hyderabad', 'Physical GPU rack operations cannot be remote', 'India power grid reliability concerns for DC sites'],
+  ['3135', 'Indic RLHF Trainer', 0, 3.8, 6, 4, 6, 20, 30, 'E', 'G', 70, 2, 'Bengaluru,Hyderabad,Pan-India Remote', 'Indic language fine-tuning creates gig economy roles', 'Wage arbitrage drives global RLHF work to India'],
+
+  // ── Div 1 — BPO, KPO & Clerical (14 roles) ──
+  ['4101', 'L1 Voice Support Agent', 1, 38, 3.5, 7, 9, -5, -12, 'D', 'R', 70, 1, 'Bengaluru,Hyderabad,Pune,Chennai', 'Voice AI handles L1 tier-1 queries autonomously', 'Tier-2/3 accent neutralisation training still needed'],
+  ['4102', 'L1 Chat/Email Support', 1, 22, 3, 8, 9.5, -8, -15, 'D', 'R', 70, 1, 'Bengaluru,Chennai,Pune', 'Chatbots resolve 60-70% of routine tickets', 'India BPO sector shedding 15-20% headcount by 2028'],
+  ['4103', 'Multilingual Global Escalation CX', 1, 8.5, 7, 5, 6.5, 5, 10, 'I', 'R', 80, 2, 'Bengaluru,Hyderabad,Gurugram', 'AI summarisation reduces handle time; humans handle complex empathy', 'Multilingual talent pool concentrated in metro cities'],
+  ['4104', 'Data Entry/KYC Clerk', 1, 28, 2.8, 8, 9.5, -10, -18, 'D', 'C', 60, 1, 'Mumbai,Delhi-NCR,Pune', 'Document AI automates KYC/AML pipelines', 'Rural data entry BPOs face existential threat'],
+  ['4105', 'Content Moderation Analyst', 1, 7.2, 4.5, 6, 8, -3, -8, 'D', 'R', 70, 2, 'Bengaluru,Hyderabad,Gurugram', 'AI pre-filtering reduces human moderation volume', 'Psychological toll of moderation limits AI-only approach'],
+  ['4106', 'Medical Billing/RCM Clerk', 1, 9.5, 4, 7, 8.5, -5, -10, 'D', 'R', 70, 2, 'Chennai,Hyderabad,Bengaluru', 'AI coding automation displaces manual RCM', 'US healthcare client demand shifting to AI-first vendors'],
+  ['4107', 'Insurance Claims Processor', 1, 6.8, 4.2, 7, 8.5, -5, -12, 'D', 'R', 65, 2, 'Mumbai,Delhi-NCR,Bengaluru', 'AI claims adjudication reduces manual processing', 'Regulatory mandates require human review for high-value claims'],
+  ['4108', 'Payroll Clerk', 1, 5.5, 3.8, 6, 8, -3, -8, 'D', 'R', 65, 2, 'Mumbai,Delhi-NCR,Bengaluru', 'RPA automates payroll reconciliation', 'Statutory compliance changes require manual oversight'],
+  ['4109', 'General Admin Assistant', 1, 18, 3, 4, 5.5, -2, -5, 'D', 'R', 60, 1, 'Pan-Urban India,Delhi-NCR,Mumbai', 'AI scheduling & document tools reduce admin overhead', 'SME sector still relies heavily on manual admin'],
+  ['4110', 'Executive Secretary', 1, 4.2, 6, 3, 4, 0, -2, 'P', 'R', 75, 2, 'Mumbai,Delhi-NCR,Bengaluru', 'Executive coordination needs human judgment', 'C-suite relationship management irreplaceable by AI'],
+  ['4111', 'Technical Recruiter', 1, 7.8, 7, 5, 7, 5, 10, 'I', 'R', 80, 2, 'Bengaluru,Hyderabad,Gurugram', 'AI sourcing & screening tools boost recruiter capacity', 'India IT hiring slowdown compresses recruiter demand'],
+  ['4112', 'HR Ops Generalist', 1, 9.5, 5.5, 5, 6.5, 2, 5, 'I', 'R', 75, 2, 'Bengaluru,Mumbai,Delhi-NCR', 'AI HRIS automation streamlines ops', 'Statutory compliance complexity in India limits full automation'],
+  ['4113', 'Supply Chain Planner', 1, 6.2, 8, 5, 7, 5, 10, 'I', 'R', 75, 2, 'Mumbai,Delhi-NCR,Bengaluru', 'AI demand forecasting improves planning accuracy', 'India logistics data quality gaps limit AI effectiveness'],
+  ['4114', 'Freight/Customs Documentation Clerk', 1, 8.8, 3.5, 6, 7.5, -2, -5, 'D', 'C', 55, 1, 'Mumbai,Chennai,Delhi-NCR', 'Automated customs filing reduces manual documentation', 'Physical port presence still required for inspections'],
+
+  // ── Div 2 — Finance, Legal & Business (16 roles) ──
+  ['6101', 'Chartered Accountant', 2, 12, 12, 4, 6, 5, 8, 'I', 'S', 70, 3, 'Mumbai,Delhi-NCR,Bengaluru', 'AI-augmented audit tools reduce manual review 40%', 'ICAI resists AI-only audit sign-off; human accountability mandated'],
+  ['6102', 'Audit/Tax Clerk', 2, 14, 4.5, 7, 8.5, -5, -10, 'D', 'R', 65, 2, 'Mumbai,Delhi-NCR,Chennai', 'RPA automates routine bookkeeping & reconciliation', 'India GST complexity creates some manual review demand'],
+  ['6103', 'Investment Banker', 2, 3.5, 30, 5, 7, 8, 12, 'I', 'R', 90, 3, 'Mumbai,Bengaluru,Gurugram', 'AI deal-sourcing & comps analysis expand banker capacity', 'Relationship-driven business; AI augments not replaces'],
+  ['6104', 'Equity Research Analyst', 2, 4.8, 16, 7, 8.5, -2, 3, 'I', 'R', 85, 3, 'Mumbai,Bengaluru,Gurugram', 'AI-augmented modeling speeds research output', 'SEBI disclosure rules require human analyst accountability'],
+  ['6105', 'Quantitative Analyst', 2, 2.2, 28, 6, 8, 15, 22, 'E', 'R', 90, 3, 'Mumbai,Bengaluru,Gurugram', 'Quant ML roles emerge at AI-finance intersection', 'India quant talent pool tiny; US/HK competition fierce'],
+  ['6106', 'Credit Underwriting Officer', 2, 8.5, 7, 6, 8, -3, 2, 'I', 'R', 75, 2, 'Mumbai,Bengaluru,Delhi-NCR', 'AI credit scoring displaces manual assessment', 'RBI mandates human review for loans above thresholds'],
+  ['6107', 'Bank Branch Teller', 2, 18, 3, 7, 9, -8, -15, 'D', 'R', 60, 1, 'Pan-Urban India,Mumbai,Delhi-NCR', 'Digital banking & AI kiosks displace teller transactions', 'Rural/semi-urban branches still need human tellers'],
+  ['6108', 'BFSI Relationship Manager', 2, 12.5, 9, 4, 5.5, 5, 10, 'I', 'R', 80, 2, 'Mumbai,Bengaluru,Delhi-NCR', 'AI CRM insights improve relationship management', 'Trust-based selling in India requires human touch'],
+  ['6109', 'Insurance Agent', 2, 25, 4, 3, 4.5, 2, 5, 'P', 'S', 50, 1, 'Pan-Urban India,Mumbai,Delhi-NCR', 'Field-based relationship selling resists AI', 'IRDAI licensing mandates human agent for life insurance'],
+  ['6110', 'Corporate Lawyer', 2, 5.5, 22, 4, 6, 5, 8, 'I', 'R', 85, 3, 'Mumbai,Delhi-NCR,Bengaluru', 'AI contract review accelerates due diligence', 'Bar Council prohibits AI-only legal advice'],
+  ['6111', 'Litigation Advocate', 2, 22, 6, 2, 3, 2, 4, 'P', 'S', 50, 3, 'Pan-Urban India,Delhi-NCR,Mumbai', 'Courtroom presence & advocacy cannot be automated', 'Indian court backlog creates perennial demand'],
+  ['6112', 'LPO Paralegal', 2, 4.8, 6, 7, 9, -5, -12, 'D', 'R', 75, 2, 'Bengaluru,Gurugram,Mumbai', 'AI document review displaces LPO manual work', 'India LPO sector pivoting to higher-value legal consulting'],
+  ['6113', 'Company Secretary/Compliance', 2, 6.2, 9, 5, 7, 2, 5, 'I', 'R', 75, 3, 'Mumbai,Delhi-NCR,Bengaluru', 'RegTech automation streamlines compliance filing', 'MCA & SEBI filings require human certification'],
+  ['6114', 'Management Consultant', 2, 4.5, 26, 5, 7, 8, 12, 'I', 'R', 90, 3, 'Mumbai,Gurugram,Bengaluru', 'AI-augmented research expands consultant capacity', 'India consulting market growing but rate pressure from AI'],
+  ['6115', 'Product Manager', 2, 7.8, 24, 5, 6.5, 10, 15, 'I', 'R', 85, 3, 'Bengaluru,Mumbai,Gurugram', 'AI insights accelerate product decisions', 'India product talent shortage; PM roles hard to fill'],
+  ['6116', 'Actuary', 2, 1.8, 20, 5, 7, 8, 12, 'I', 'R', 85, 3, 'Mumbai,Bengaluru,Delhi-NCR', 'AI mortality modeling enhances actuarial accuracy', 'IRDAI mandates human actuarial sign-off for solvency'],
+
+  // ── Div 4 — Healthcare & Pharma (14 roles) ──
+  ['7101', 'General Physician', 4, 22, 12, 2, 3.5, 5, 8, 'P', 'S', 60, 3, 'Pan-Urban India,Mumbai,Delhi-NCR', 'AI diagnostic tools enhance but do not replace physicians', 'Rural doctor shortage (1:2000) makes AI triage critical'],
+  ['7102', 'Surgeon/Specialist', 4, 8.5, 25, 2, 3, 5, 8, 'P', 'S', 70, 3, 'Mumbai,Delhi-NCR,Chennai', 'Surgical procedures require physical dexterity', 'Robotic surgery adoption in India growing but slow'],
+  ['7103', 'Radiologist', 4, 3.2, 18, 5, 7.5, 8, 12, 'I', 'S', 75, 3, 'Mumbai,Delhi-NCR,Bengaluru', 'AI image interpretation enhances radiologist throughput', 'NMC concerns about AI-only diagnosis; human oversight mandated'],
+  ['7104', 'Dentist', 4, 5.5, 8, 2, 3, 3, 5, 'P', 'S', 65, 3, 'Pan-Urban India,Mumbai,Bengaluru', 'Physical dexterity & patient comfort require human presence', 'India dental market growing with middle-class awareness'],
+  ['7105', 'Pharmacist', 4, 18, 4.5, 4, 5.5, 2, 5, 'P', 'S', 55, 2, 'Pan-Urban India,Mumbai,Delhi-NCR', 'Drug dispensing & patient counselling need human oversight', 'Pharmacy chain digitisation (Apollo, MedPlus) creates hybrid roles'],
+  ['7106', 'Registered Nurse', 4, 35, 4, 2, 3, 8, 12, 'P', 'R', 50, 2, 'Pan-Urban India,Kerala,Delhi-NCR', 'Bedside nursing needs human empathy & physical care', 'India nurse shortage (1:40 vs WHO 1:3) drives demand'],
+  ['7107', 'Lab/Pathology Technician', 4, 12, 4, 4, 6, -2, 3, 'I', 'R', 60, 2, 'Mumbai,Delhi-NCR,Bengaluru', 'AI diagnostic tools enhance lab accuracy', 'NABL accreditation requires human technician oversight'],
+  ['7108', 'Physiotherapist', 4, 6.8, 5.5, 2, 3, 5, 8, 'P', 'S', 60, 2, 'Pan-Urban India,Bengaluru,Mumbai', 'Physical therapy requires hands-on manual manipulation', 'Sports & geriatric rehab demand growing in urban India'],
+  ['7109', 'Pharma R&D Scientist', 4, 4.2, 16, 5, 7, 12, 18, 'I', 'R', 80, 3, 'Bengaluru,Hyderabad,Pune', 'AI drug discovery accelerates R&D cycles', 'India pharma R&D spend still 1/10th of US levels'],
+  ['7110', 'Clinical Trial Associate', 4, 3.5, 8, 5, 7, 8, 12, 'I', 'R', 75, 3, 'Bengaluru,Hyderabad,Mumbai', 'AI patient matching & monitoring scales trial capacity', 'CDSCO regulatory changes accelerating trial approval'],
+  ['7111', 'Medical Representative', 4, 22, 4.5, 4, 5.5, -2, 3, 'I', 'R', 55, 2, 'Pan-Urban India,Mumbai,Delhi-NCR', 'AI CRM tools enhance doctor engagement targeting', 'Doctor access restrictions in metros push to Tier-2/3'],
+  ['7112', 'ASHA/Community Health Worker', 4, 11, 0.8, 1, 1.5, 5, 8, 'P', 'C', 20, 0, 'Rural India,Pan-Rural,UP,Bihar', 'Rural field presence & community trust irreplaceable', 'Govt NHM budget drives ASHA expansion regardless of AI'],
+  ['7113', 'Hospital Admin/Front Desk', 4, 14, 3.5, 4, 5.5, 2, 5, 'I', 'R', 65, 2, 'Pan-Urban India,Mumbai,Delhi-NCR', 'AI scheduling & triage reduce front-desk load', 'Patient empathy & insurance processing need human handling'],
+  ['7114', 'Medical Transcription/Coder', 4, 8.5, 3.8, 7, 9, -8, -15, 'D', 'R', 65, 2, 'Chennai,Hyderabad,Bengaluru', 'AI voice-to-code automates transcription & coding', 'US client demand shifting to AI-native coding vendors'],
+
+  // ── Div 8 — Education, Media & Public Services (14 roles) ──
+  ['9101', 'Primary/Secondary School Teacher', 8, 95, 4.5, 2, 3.5, 3, 5, 'P', 'R', 45, 2, 'Pan-India,Rural India,Delhi-NCR', 'Classroom teaching needs human empathy & mentorship', 'India teacher shortage (1:35 ratio) makes AI an aid not replacement'],
+  ['9102', 'College Professor', 8, 18, 9, 3, 5, 5, 8, 'I', 'R', 70, 3, 'Pan-Urban India,Delhi-NCR,Bengaluru', 'AI-augmented research & grading expand faculty capacity', 'UGC tenure system limits hiring flexibility'],
+  ['9103', 'EdTech Tutor/Coaching Faculty', 8, 15, 7, 5, 7, 10, 15, 'I', 'S', 65, 2, 'Bengaluru,Kota,Delhi-NCR', 'AI-personalized learning boosts outcomes 30%', 'India EdTech consolidation (Unacademy, PhysicsWallah) reshaping market'],
+  ['9104', 'Corporate Trainer', 8, 6.5, 8, 4, 6, 5, 10, 'I', 'R', 75, 2, 'Bengaluru,Mumbai,Delhi-NCR', 'AI content generation accelerates training development', 'L&D budgets cut during slowdowns; AI lowers cost barrier'],
+  ['9105', 'SEO/Performance Marketer', 8, 8.8, 7, 6, 8, 8, 12, 'I', 'R', 80, 2, 'Bengaluru,Mumbai,Gurugram', 'AI campaign optimization boosts ROAS 20%', 'Google/Meta algorithm changes make skills obsolete fast'],
+  ['9106', 'Generic Copywriter', 8, 12, 4, 8, 9.5, -5, -12, 'D', 'G', 70, 2, 'Bengaluru,Mumbai,Delhi-NCR', 'LLMs displace generic content writing', 'Agencies pivoting to AI-assisted creative strategy'],
+  ['9107', 'Regional Journalist', 8, 8.5, 5, 3, 4.5, -3, -8, 'D', 'S', 50, 2, 'Pan-India,Delhi-NCR,Mumbai', 'AI news aggregation reduces regional reporting demand', 'Vernacular journalism has some insulation from AI'],
+  ['9108', 'Video Editor/VFX Artist', 8, 7.2, 7, 5, 7.5, 8, 12, 'I', 'G', 70, 2, 'Mumbai,Bengaluru,Hyderabad', 'AI editing tools accelerate post-production', 'India VFX outsourcing boom (RRD, Prime Focus) absorbs talent'],
+  ['9109', 'Graphic Designer', 8, 14, 5, 6, 8, 2, 5, 'I', 'G', 70, 2, 'Bengaluru,Mumbai,Delhi-NCR', 'AI design tools accelerate asset creation', 'Midjourney/DALL-E commoditising basic design work'],
+  ['9110', 'Translator/Subtitler', 8, 6.8, 4.5, 7, 9, -5, -12, 'D', 'G', 65, 2, 'Bengaluru,Chennai,Hyderabad', 'AI translation reduces subtitling demand', 'Indic language pairs still undertrained; quality gap exists'],
+  ['9111', 'Civil Services/IAS/State Admin', 8, 1.2, 12, 2, 3, 3, 5, 'P', 'R', 50, 3, 'Delhi-NCR,Pan-India,State Capitals', 'Field administration & policy judgment require human presence', 'UPSC exam competition (1M+ applicants) ensures talent supply'],
+  ['9112', 'Police & Armed Forces', 8, 35, 5, 1, 1.5, 3, 5, 'P', 'R', 30, 1, 'Pan-India,Delhi-NCR,Border Areas', 'Physical security & field operations cannot be automated', 'Central govt hiring mandates unaffected by AI'],
+  ['9113', 'Municipal/Revenue Clerk', 8, 12, 3.5, 5, 7, -3, -8, 'D', 'R', 40, 1, 'Pan-India,Delhi-NCR,State Capitals', 'E-governance & AI digitisation reduce clerical roles', 'Rural land records digitisation (DILRMP) displacing manual work'],
+  ['9114', 'Public Librarian', 8, 2.5, 3.5, 3, 4, -2, -5, 'P', 'R', 40, 2, 'Pan-Urban India,Delhi-NCR,Mumbai', 'Digital archives reduce physical library demand', 'Govt-funded libraries stable but not growing'],
+];
