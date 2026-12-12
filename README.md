@@ -1,73 +1,35 @@
-# React + TypeScript + Vite
+# India Job Market Visualizer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive research visualizer mapping **180+ Indian occupations** structured on **NCO-2015** job codes and calibrated to **MoSPI PLFS (2025–Oct 2026)**, **QBUSE (Nov 2026)**, **UNFPA (Nov 2026)**, **NITI Aayog**, the **17th Parliamentary Standing Committee Report on AI & Jobs (Dec 2026)**, and **FICCI-EY M&E 2026** — covering **64.33 Crore** workers across India's **147.7 Crore** population.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Canvas Treemap Visualizer (`src/components/CanvasTreemap.tsx`):** Area-proportional treemap across 10 NCO-2015 divisions, toggleable by AI Exposure (2027–28), Improved vs. Disrupted verdict, Hiring Outlook %, Median Pay (₹ LPA), and Education/Formality.
+- **Editorial About & LLM Scoring Prompt (`src/components/EditorialAboutSection.tsx`):** Single-column research context, caveats, and expandable India-calibrated LLM scoring rubric.
+- **India Job Visualizer Chatbot (`src/components/JobVisualizerChatbot.tsx` + `src/chatbot/`):**
+  - **100% TypeScript RAG Corpus (`src/chatbot/knowledgeCorpus.ts`):** Indexes all 180+ `INDIA_OCCUPATIONS` plus 8 verified macro/policy reference documents (`DOC-PLFS-26`, `DOC-UNFPA-26`, `DOC-QBUSE-26`, `DOC-PARL-26`, `DOC-NITI-26`, `DOC-PIB-26`, `DOC-FICCI-26`, `DOC-NCO-15`).
+  - **Hybrid BM25 + Alias Retriever (`src/chatbot/retriever.ts`):** Expands Indian colloquial/industry terms (e.g., *kisan*, *sde*, *call center*, *marathiwood*, *kirana*) to return top-3 occupation docs and top-2 policy docs.
+  - **Two-Layer Query Cache (`src/chatbot/cache.ts`):** In-memory `Map` + `localStorage` persistence (24h TTL, 100-entry LRU) with query normalization and alias canonicalization.
+  - **LangGraph.js Orchestration (`src/chatbot/graph.ts`):** Built with `StateGraph`, `StateSchema`, and Zod across 6 nodes (`inputGuardrail` → `cacheLookup` → `ragRetrieve` → `generateAnswer` → `verifyGroundedness` → `cacheWrite`), supporting optional Gemini (`@langchain/google-genai` via `VITE_GEMINI_API_KEY`) and deterministic grounded synthesis offline.
 
-## React Compiler
+## Local Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Build & Lint
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build
+npm run lint
 ```
+
+## Environment Variables (Local & Vercel)
+
+See [.env.example](.env.example):
+
+- `GEMINI_API_KEY` — Server-side Gemini API key (configured in Vercel Project Settings → Environment Variables).
+- `GEMINI_MODEL` — Defaults to `gemini-2.5-flash`.
+- Optional `VITE_GEMINI_API_KEY` / `VITE_GEMINI_MODEL` — Enables live structured Gemini synthesis in client-side preview; without it, the chatbot runs deterministically over the verified RAG corpus.

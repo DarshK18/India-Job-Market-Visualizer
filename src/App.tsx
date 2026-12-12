@@ -7,6 +7,7 @@ import { getVerdictColor, verdictLabels, verdictLegendItems, formalityLegendItem
 import { exportPromptMd } from './lib/exportMd';
 import CanvasTreemap from './components/CanvasTreemap';
 import EditorialAboutSection from './components/EditorialAboutSection';
+import JobVisualizerChatbot from './components/JobVisualizerChatbot';
 
 // ── Constants ────────────────────────────────────────────────
 
@@ -500,6 +501,8 @@ export default function App() {
           </div>
         )}
       </main>
+
+      <JobVisualizerChatbot onSelectOccupation={handleSelect} dark={dark} />
     </div>
   );
 }
