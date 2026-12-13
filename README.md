@@ -33,3 +33,7 @@ See [.env.example](.env.example):
 - `GEMINI_API_KEY` — Server-side Gemini API key (configured in Vercel Project Settings → Environment Variables).
 - `GEMINI_MODEL` — Defaults to `gemini-2.5-flash`.
 - Optional `VITE_GEMINI_API_KEY` / `VITE_GEMINI_MODEL` — Enables live structured Gemini synthesis in client-side preview; without it, the chatbot runs deterministically over the verified RAG corpus.
+
+---
+
+[![Architecture diagram of darshk18/india-job-market-visualizer](https://gitdiagram.com/darshk18/india-job-market-visualizer/diagram.png)](https://gitdiagram.com/darshk18/india-job-market-visualizer?utm_source=readme&utm_medium=picture)
