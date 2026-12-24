@@ -3,6 +3,7 @@ import type { Occupation, Year, ActiveLayer, AreaScale, TileRect, TreemapResult 
 import { getTileColor, getVerdictColor } from '../lib/colors';
 import { formatWorkforceShort, getMetricValue } from '../lib/format';
 import { computeTreemap } from '../lib/treemap';
+import { sectorAccent } from '../lib/sectorStyle';
 
 interface CanvasTreemapProps {
   occupations: Occupation[];
@@ -11,6 +12,7 @@ interface CanvasTreemapProps {
   areaScale: AreaScale;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onSelectDivision?: (id: number) => void;
   onHover: (occ: Occupation | null, e: React.MouseEvent | null) => void;
   compareList?: string[];
   onCompare?: (id: string) => void;
@@ -81,10 +83,12 @@ function drawCanvas(
     ctx.save();
     ctx.rect(g.x, g.y, g.w, g.h);
     ctx.clip();
-    ctx.fillStyle = bgColor === '#0C1523' ? '#A4B4CA' : '#4B5563';
+    ctx.fillStyle = sectorAccent(g.id);
+    ctx.fillRect(g.x + 3, g.y + 4, 3, Math.min(11, g.h - 4));
+    ctx.fillStyle = bgColor === '#0C1523' ? '#D2E0F1' : '#4B5563';
     ctx.font = '600 9px ui-sans-serif, system-ui, sans-serif';
     const maxW = g.w - 12;
-    ctx.fillText(truncateText(ctx, g.name.toUpperCase(), maxW), g.x + 6, g.y + 3);
+    ctx.fillText(truncateText(ctx, g.name.toUpperCase(), maxW - 5), g.x + 10, g.y + 3);
     ctx.restore();
   }
 
@@ -195,6 +199,7 @@ export default function CanvasTreemap({
   areaScale,
   selectedId,
   onSelect,
+  onSelectDivision,
   onHover,
   compareList = [],
   onCompare,
@@ -292,7 +297,8 @@ export default function CanvasTreemap({
       scheduleRedraw();
     }
 
-    canvas.style.cursor = tile ? 'pointer' : 'default';
+    const groupHeader = layoutRef.current.groups.some(g => x >= g.x && x <= g.x + g.w && y >= g.y && y < g.y + 19);
+    canvas.style.cursor = tile || (groupHeader && onSelectDivision) ? 'pointer' : 'default';
 
     if (tile) {
       onHover(tile.occupation, e);
@@ -322,6 +328,9 @@ export default function CanvasTreemap({
       } else {
         onSelect(tile.occupation.id);
       }
+    } else if (onSelectDivision) {
+      const group = layoutRef.current.groups.find(g => x >= g.x && x <= g.x + g.w && y >= g.y && y < g.y + 19);
+      if (group) onSelectDivision(group.id);
     }
   };
 

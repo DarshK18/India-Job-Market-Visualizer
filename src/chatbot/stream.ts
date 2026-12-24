@@ -25,6 +25,7 @@ export async function* streamChatbotQuery(
       cacheHit: answer.cacheHit,
       citations: answer.citations,
       matchedOccupationId: answer.matchedOccupationId,
+      cropDetails: answer.cropDetails,
     },
   };
   const words = answer.draftAnswer.match(/\S+\s*|\s+/g) ?? [];

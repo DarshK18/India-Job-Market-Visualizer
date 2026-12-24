@@ -1,6 +1,8 @@
 import { INDIA_OCCUPATIONS } from '../data/indiaOccupations';
 import { OCCUPATION_DOCS, POLICY_DOCS, type KnowledgeDoc } from './knowledgeCorpus';
 import { chatbotCache } from './cache';
+import { findCropProfiles, getAgricultureGroup } from '../data/agricultureProfiles';
+import { getAgricultureOverview } from '../data/agricultureRoles';
 
 export interface Citation {
   index: number;
@@ -18,6 +20,7 @@ export interface ChatbotState {
   cacheHit: boolean;
   citations: Citation[];
   matchedOccupationId?: string;
+  cropDetails?: { parentId: string; cropId: string }[];
 }
 
 const aliases: [RegExp, RegExp][] = [
@@ -90,6 +93,20 @@ export async function runChatbotQuery(rawQuery: string): Promise<ChatbotState> {
   }
   const cached = chatbotCache.get(query);
   if (cached.hit) return { ...(cached.response as ChatbotState), cacheHit: true };
+  const crops = findCropProfiles(query);
+  if (crops.length && !/\b(staple crop cultivator|cash crop farmer|horticulture & orchard grower)\b/i.test(query)) {
+    const result: ChatbotState = {
+      draftAnswer: crops.map(({ profile }) => `**${profile.name}**\n${profile.work}`).join('\n\n') +
+        '\n\nThese are illustrative crop profiles. Open the in-depth breakdown for digital assistance, field constraints and skills.',
+      guardrailPassed: true, verificationPassed: true, cacheHit: false,
+      citations: [{ index: 1, id: 'AGRI-profiles', title: 'Agriculture crop profiles',
+        sourceLabel: 'Project qualitative profiles', snippet: 'Illustrative crop-specific work, digital assistance, constraints and skills.' }],
+      matchedOccupationId: crops[0].parentId,
+      cropDetails: crops.map(({ parentId, profile }) => ({ parentId, cropId: profile.id })),
+    };
+    chatbotCache.set(query, result);
+    return result;
+  }
   const occupation = findOccupation(query);
   const separated = query.split(/\s+(?:and|or|vs\.?|versus|with|&|\/)\s+/i)
     .map(part => findOccupation(part)).filter(o => o !== undefined);
@@ -120,13 +137,14 @@ export async function runChatbotQuery(rawQuery: string): Promise<ChatbotState> {
       `- **Verdict:** ${o.verdict2027} in 2027, ${o.verdict2028} in 2028. [1]`,
       `- **Median pay:** ₹${o.medianPayLpa} LPA. **Tracked workforce:** ${o.workforceCrore.toFixed(2)} Cr. [1]`,
       `- **Hiring outlook:** ${o.hiringOutlook2027}% in 2027 and ${o.hiringOutlook2028}% in 2028. [1]`,
-      `- **Context:** ${o.tldr} [1]`,
+      `- **Context:** ${getAgricultureOverview(o.id) ?? o.tldr} [1]`,
     ];
     if (o.taskSplit) lines.push(`- **Task split:** ${o.taskSplit.automatedPct}% automated, ${o.taskSplit.augmentedPct}% augmented, ${o.taskSplit.humanCorePct}% human-core. [1]`);
     if (o.pivotSkills2027?.length) lines.push(`- **Pivot skills:** ${o.pivotSkills2027.join(', ')}. [1]`);
     lines.push('', 'These are project estimates. Exposure describes task impact and does not predict job loss.');
     result = { draftAnswer: lines.join('\n'), guardrailPassed: true, verificationPassed: true,
-      cacheHit: false, citations: [cite(doc)], matchedOccupationId: o.id };
+      cacheHit: false, citations: [cite(doc)], matchedOccupationId: o.id,
+      cropDetails: getAgricultureGroup(o.id)?.crops.map(c => ({ parentId: o.id, cropId: c.id })) };
   } else {
     const policy = POLICY_DOCS.find(d => {
       const acronym = d.id.split('-')[1].toLowerCase();
