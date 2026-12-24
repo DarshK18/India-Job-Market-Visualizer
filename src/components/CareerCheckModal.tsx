@@ -165,6 +165,8 @@ export default function CareerCheckModal({ open, onClose, occupations, onLocate 
   }, [dropdownOpen]);
 
   useEffect(() => {
+    // Reset the form when the modal closes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!open) { setSelectedId(null); setSearchText(''); setDropdownOpen(false); }
   }, [open]);
 

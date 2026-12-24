@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { SlidersHorizontal, AlertTriangle, TrendingUp, TrendingDown, ArrowLeft } from 'lucide-react';
-import type { Occupation, Year, SimulatorState } from '../types';
+import { SlidersHorizontal, AlertTriangle, ArrowLeft } from 'lucide-react';
+import type { Occupation, Year, SimulatorState, Verdict } from '../types';
 import { getExposureColor, getVerdictColor } from '../lib/colors';
 import { formatWorkforce, formatPercent } from '../lib/format';
 
@@ -59,7 +59,7 @@ export default function SimulatorView({ occupations, year, simulatorState, setSi
       const adjustedOutlook = Math.round(baseOutlook + automationDrag + reskillingBoost);
 
       // Determine adjusted verdict
-      let adjustedVerdict: string;
+      let adjustedVerdict: Verdict;
       if (adjustedExposure >= 8 && adjustedOutlook < 0) adjustedVerdict = 'Disrupted';
       else if (adjustedExposure >= 8 && adjustedOutlook >= 0) adjustedVerdict = 'Improved';
       else if (adjustedExposure >= 9) adjustedVerdict = 'Emerging';
@@ -165,8 +165,8 @@ export default function SimulatorView({ occupations, year, simulatorState, setSi
                       <td className="text-right py-2 px-2 font-mono tabular-nums" style={{ color: o.adjustedOutlook >= 0 ? '#4ADE80' : '#F87171' }}>{formatPercent(o.adjustedOutlook)}</td>
                       <td className="text-right py-2 px-2 font-mono tabular-nums" style={{ color: outlookDelta >= 0 ? '#4ADE80' : '#F87171' }}>{outlookDelta >= 0 ? '+' : ''}{outlookDelta}</td>
                       <td className="text-right py-2 pl-2">
-                        <span className="inline-flex items-center gap-1 text-[9px] font-medium" style={{ color: getVerdictColor(o.adjustedVerdict as any) }}>
-                          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: getVerdictColor(o.adjustedVerdict as any) }} />
+                        <span className="inline-flex items-center gap-1 text-[9px] font-medium" style={{ color: getVerdictColor(o.adjustedVerdict) }}>
+                          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: getVerdictColor(o.adjustedVerdict) }} />
                           {o.adjustedVerdict}
                         </span>
                       </td>

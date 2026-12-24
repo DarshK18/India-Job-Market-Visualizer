@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
-import { MessageSquare, Trash2, X, Send, ChevronDown, ChevronRight } from 'lucide-react';
+import { MessageSquare, Trash2, X, Send, ChevronDown, ChevronRight, History } from 'lucide-react';
 import { runChatbotQuery, type Citation } from '../chatbot/graph';
 import { chatbotCache } from '../chatbot/cache';
 
 interface JobVisualizerChatbotProps {
   onSelectOccupation: (id: string) => void;
   dark?: boolean;
+  onNotify?: (message: string) => void;
 }
 
 interface ChatMessage {
@@ -25,6 +26,19 @@ const QUICK_CHIPS = [
   'How does AI impact Bollywood / Marathiwood actors & singers?',
   'Is L1 BPO support safe or disrupted by AI?',
 ];
+
+const HISTORY_KEY = 'india-jobs-chat-history-v1';
+function nextMessageId(prefix: string) {
+  return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)}`;
+}
+function loadHistory(): ChatMessage[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+    return Array.isArray(value) ? value.filter((m): m is ChatMessage =>
+      m && typeof m.id === 'string' && typeof m.text === 'string' &&
+      (m.role === 'user' || m.role === 'assistant')).slice(-100) : [];
+  } catch { return []; }
+}
 
 function renderFormattedLine(
   line: string,
@@ -65,21 +79,22 @@ function renderFormattedLine(
 export default function JobVisualizerChatbot({
   onSelectOccupation,
   dark = true,
+  onNotify,
 }: JobVisualizerChatbotProps) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(loadHistory);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const requestVersion = useRef(0);
   const [expandedSources, setExpandedSources] = useState<Record<string, boolean>>({});
   const [highlightedCite, setHighlightedCite] = useState<{ msgId: string; idx: number } | null>(null);
-  const [cacheClearedNote, setCacheClearedNote] = useState(false);
-
   const listEndRef = useRef<HTMLDivElement | null>(null);
-  const msgIdRef = useRef(0);
-  const nextId = (prefix: string) => {
-    msgIdRef.current += 1;
-    return `${prefix}-${msgIdRef.current}`;
-  };
+
+  useEffect(() => {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-100))); } catch { /* storage unavailable */ }
+  }, [messages]);
 
   useEffect(() => {
     if (open) {
@@ -118,7 +133,7 @@ export default function JobVisualizerChatbot({
     if (!q || loading) return;
 
     const userMsg: ChatMessage = {
-      id: nextId('u'),
+      id: nextMessageId('u'),
       role: 'user',
       text: q,
     };
@@ -126,13 +141,15 @@ export default function JobVisualizerChatbot({
     setMessages((prev) => [...prev, userMsg]);
     if (!queryText) setInput('');
     setLoading(true);
+    const version = ++requestVersion.current;
 
     try {
       const state = await runChatbotQuery(q);
+      if (version !== requestVersion.current) return;
       const assistantMsg: ChatMessage = {
-        id: nextId('a'),
+        id: nextMessageId('a'),
         role: 'assistant',
-        text: state.draftAnswer || state.refusalReason || 'No verified response available.',
+        text: state.draftAnswer || 'No grounded response available.',
         guardrailPassed: state.guardrailPassed,
         verificationPassed: state.verificationPassed,
         cacheHit: state.cacheHit,
@@ -141,10 +158,11 @@ export default function JobVisualizerChatbot({
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch {
+      if (version !== requestVersion.current) return;
       setMessages((prev) => [
         ...prev,
         {
-          id: nextId('e'),
+          id: nextMessageId('e'),
           role: 'assistant',
           text: 'Unable to process query right now. Please try again with an Indian occupation name.',
           guardrailPassed: true,
@@ -152,14 +170,27 @@ export default function JobVisualizerChatbot({
         },
       ]);
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   };
 
-  const handleClearCache = () => {
+  const handleClearHistory = () => {
+    requestVersion.current++;
+    setLoading(false);
+    setMessages([]);
+    setExpandedSources({});
+    setHighlightedCite(null);
+    setConfirmDelete(false);
+    setHistoryOpen(false);
     chatbotCache.clear();
-    setCacheClearedNote(true);
-    setTimeout(() => setCacheClearedNote(false), 1800);
+    onNotify?.('Chat history and answer cache deleted');
+  };
+
+  const deleteMessage = (id: string) => {
+    requestVersion.current++;
+    setLoading(false);
+    setMessages(prev => prev.filter(message => message.id !== id));
+    onNotify?.('Message deleted');
   };
 
   const handleCiteClick = (msgId: string, idx: number) => {
@@ -204,19 +235,20 @@ export default function JobVisualizerChatbot({
             India Job Visualizer Chatbot
           </div>
           <div className="text-[10px] mt-0.5 truncate" style={{ color: palette.faint }}>
-            {cacheClearedNote ? 'Cache cleared' : 'LangGraph · Verified RAG · Citations Only'}
+            Grounded in project data
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={handleClearCache}
-            title="Clear Cache"
+            onClick={() => { setHistoryOpen(!historyOpen); setConfirmDelete(false); }}
+            title="Chat history"
+            aria-expanded={historyOpen}
             className="flex items-center gap-1 px-1.5 py-1 text-[10px] rounded hover:opacity-80 transition-opacity"
             style={{ color: palette.muted, border: `1px solid ${palette.border}` }}
           >
-            <Trash2 size={11} />
-            <span>Clear Cache</span>
+            <History size={12} />
+            <span>History</span>
           </button>
           <button
             type="button"
@@ -230,12 +262,30 @@ export default function JobVisualizerChatbot({
         </div>
       </div>
 
+      {historyOpen && <div className="chat-history" style={{ background: palette.surface, borderColor: palette.border }}>
+        <div className="flex items-center justify-between gap-2">
+          <strong>Chat history · {messages.length} messages</strong>
+          {messages.length > 0 && !confirmDelete && <button onClick={() => setConfirmDelete(true)}><Trash2 size={13} /> Delete all</button>}
+        </div>
+        {confirmDelete && <div className="flex items-center gap-2 mt-2">
+          <span>Delete all messages?</span><button onClick={handleClearHistory}>Confirm</button>
+          <button onClick={() => setConfirmDelete(false)}>Cancel</button>
+        </div>}
+        <div className="history-list">
+          {messages.map(m => <div key={m.id} className="history-row">
+            <span>{m.role}: {m.text}</span>
+            <button aria-label="Delete message" onClick={() => deleteMessage(m.id)}><Trash2 size={13} /></button>
+          </div>)}
+          {!messages.length && <p>No saved messages.</p>}
+        </div>
+      </div>}
+
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
         {messages.length === 0 ? (
           <div className="space-y-3 pt-2">
             <p className="text-[12px] leading-relaxed" style={{ color: palette.muted }}>
-              Ask about any of the 180+ tracked Indian occupations, 2027–28 AI exposure, median pay, or pivot skills.
+              Ask about the 180 tracked Indian occupations, 2027–28 AI exposure, median pay, or pivot skills.
             </p>
             <div className="space-y-1.5">
               {QUICK_CHIPS.map((chip) => (
@@ -291,7 +341,7 @@ export default function JobVisualizerChatbot({
                   ) : isVerified ? (
                     <span style={{ color: '#34D399' }}>✓ Grounded &amp; Verified</span>
                   ) : (
-                    <span style={{ color: palette.faint }}>Dataset Scope Notice</span>
+                    <span style={{ color: palette.faint }}>Dataset scope notice</span>
                   )}
 
                   {msg.cacheHit && (
@@ -429,7 +479,7 @@ export default function JobVisualizerChatbot({
           </button>
         </form>
         <p className="text-[10px] leading-tight" style={{ color: palette.faint }}>
-          Answers strictly from verified India 2027–28 project data. Unverified or off-topic queries are blocked.
+          Answers use project records and estimates. Check cited sources before relying on forecasts.
         </p>
       </div>
     </div>

@@ -1,100 +1,10 @@
-const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_MAX_ENTRIES = 100;
-const STORAGE_KEY = 'india_jobs_rag_cache_v1';
+const STORAGE_KEY = 'india_jobs_grounded_cache_v2';
 
-const FILLER_WORDS = new Set([
-  'i', 'am', 'im', 'me', 'my', 'myself', 'we', 'our', 'you', 'your',
-  'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
-  'how', 'what', 'which', 'who', 'whom', 'when', 'where', 'why',
-  'will', 'would', 'can', 'could', 'should', 'shall', 'may', 'might',
-  'do', 'does', 'did', 'have', 'has', 'had',
-  'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'about', 'as', 'into',
-  'and', 'or', 'but', 'if', 'then', 'than', 'that', 'this', 'these', 'those',
-  'tell', 'explain', 'please', 'give', 'show', 'know',
-  'ai', 'artificial', 'intelligence', 'affect', 'affects', 'affected',
-  'impact', 'impacts', 'impacted', 'effect', 'effects', 'happen', 'happens',
-  'india', 'indian', 'indians', 'job', 'jobs', 'work', 'career', 'role', 'roles',
-  'future', '2027', '2028',
-]);
-
-const ROLE_CANONICAL_ALIASES: Record<string, string> = {
-  farmer: 'role:staple_crop_cultivators',
-  farmers: 'role:staple_crop_cultivators',
-  kisan: 'role:staple_crop_cultivators',
-  kheti: 'role:staple_crop_cultivators',
-  krishi: 'role:staple_crop_cultivators',
-  cultivator: 'role:staple_crop_cultivators',
-  cultivators: 'role:staple_crop_cultivators',
-  coder: 'role:software_developer',
-  coders: 'role:software_developer',
-  sde: 'role:software_developer',
-  developer: 'role:software_developer',
-  developers: 'role:software_developer',
-  programmer: 'role:software_developer',
-  programmers: 'role:software_developer',
-  swe: 'role:software_developer',
-  'software engineer': 'role:software_developer',
-  'call center': 'role:bpo_voice_agent',
-  'call centre': 'role:bpo_voice_agent',
-  telecaller: 'role:bpo_voice_agent',
-  'customer care': 'role:bpo_voice_agent',
-  bpo: 'role:bpo_voice_agent',
-  'data entry': 'role:data_entry_clerk',
-  kyc: 'role:data_entry_clerk',
-  'marathi actor': 'role:cinema_arts_actor',
-  bollywood: 'role:cinema_arts_actor',
-  tollywood: 'role:cinema_arts_actor',
-  mollywood: 'role:cinema_arts_actor',
-  marathiwood: 'role:cinema_arts_actor',
-  singer: 'role:playback_singer',
-  singers: 'role:playback_singer',
-  kirana: 'role:kirana_owner',
-  shopkeeper: 'role:kirana_owner',
-  dukan: 'role:kirana_owner',
-  delivery: 'role:quick_commerce_rider',
-  zomato: 'role:quick_commerce_rider',
-  swiggy: 'role:quick_commerce_rider',
-  blinkit: 'role:quick_commerce_rider',
-  rider: 'role:quick_commerce_rider',
-  ca: 'role:chartered_accountant',
-  lawyer: 'role:corporate_lawyer',
-  advocate: 'role:corporate_lawyer',
-  doctor: 'role:doctor_physician',
-  doctors: 'role:doctor_physician',
-  nurse: 'role:nurse_healthcare',
-  nurses: 'role:nurse_healthcare',
-  teacher: 'role:school_teacher',
-  teachers: 'role:school_teacher',
-  mason: 'role:construction_mason',
-  mistri: 'role:construction_mason',
-  plumber: 'role:plumber_trades',
-  electrician: 'role:electrician_trades',
-  driver: 'role:highway_truck_driver',
-  drivers: 'role:highway_truck_driver',
-};
-
-/**
- * Normalize a user query by stripping filler/question words and canonicalizing
- * Indian occupation aliases so semantically equivalent queries share a cache key.
- */
+// Preserve intent, word order and years so different questions cannot share answers.
 export function normalizeQuery(rawQuery: string): string {
-  let cleaned = rawQuery.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!cleaned) return '';
-
-  // Replace multi-word aliases first
-  for (const [alias, canonical] of Object.entries(ROLE_CANONICAL_ALIASES)) {
-    if (alias.includes(' ') && cleaned.includes(alias)) {
-      cleaned = cleaned.replaceAll(alias, ` ${canonical} `);
-    }
-  }
-
-  const tokens = cleaned
-    .split(/\s+/)
-    .filter((tok) => tok.length > 0 && !FILLER_WORDS.has(tok))
-    .map((tok) => ROLE_CANONICAL_ALIASES[tok] ?? tok);
-
-  const uniqueSorted = Array.from(new Set(tokens)).sort();
-  return uniqueSorted.join('|') || rawQuery.toLowerCase().trim();
+  return rawQuery.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
 }
 
 interface CacheEntry<T> {

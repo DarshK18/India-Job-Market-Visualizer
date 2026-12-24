@@ -26,12 +26,12 @@ interface Props {
 
 const TOTAL_INDIA = INDIA_OCCUPATIONS.reduce((s, o) => s + o.workforceCrore, 0);
 
-function verdictIcon(verdict: Verdict) {
+function verdictIcon(verdict: Verdict, color: string) {
   switch (verdict) {
-    case 'Improved': return TrendingUp;
-    case 'Emerging': return Sparkles;
-    case 'Disrupted': return TrendingDown;
-    case 'Insulated': return Shield;
+    case 'Improved': return <TrendingUp size={16} style={{ color }} />;
+    case 'Emerging': return <Sparkles size={16} style={{ color }} />;
+    case 'Disrupted': return <TrendingDown size={16} style={{ color }} />;
+    case 'Insulated': return <Shield size={16} style={{ color }} />;
   }
 }
 
@@ -53,7 +53,6 @@ function SelectedState({
   const exp2028 = occupation.aiExposure2028;
   const outlook2027 = occupation.hiringOutlook2027;
   const outlook2028 = occupation.hiringOutlook2028;
-  const VIcon = verdictIcon(verdict);
   const vColor = getVerdictColor(verdict);
   const isCompared = compareList.includes(occupation.id);
   const isImproved = occupation.isImprovedByAI ?? false;
@@ -128,7 +127,7 @@ function SelectedState({
       {/* Verdict Hero Banner */}
       <div className="rounded-lg p-3 border" style={{ background: vColor + '14', borderColor: vColor + '44' }}>
         <div className="flex items-center gap-2">
-          <VIcon size={16} style={{ color: vColor }} />
+          {verdictIcon(verdict, vColor)}
           <span className="text-[11px] font-bold tracking-wide" style={{ color: vColor }}>
             {getVerdictPill(verdict)}
           </span>

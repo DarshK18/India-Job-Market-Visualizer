@@ -1,4 +1,4 @@
-import { Plus, Check, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { Plus, Check, TrendingUp, TrendingDown } from 'lucide-react';
 import type { Occupation, Year } from '../types';
 import { getVerdictColor, getExposureColor } from '../lib/colors';
 import { formatWorkforce, formatPay, formatPercent, getVerdictPill } from '../lib/format';
@@ -39,7 +39,6 @@ function ExposureBar({ score }: { score: number }) {
 export default function OccupationDetail({ occupation: o, year, compareList, onCompare }: OccupationDetailProps) {
   const isComparing = compareList.includes(o.id);
   const verdict = year === 2027 ? o.verdict2027 : o.verdict2028;
-  const exposure = year === 2027 ? o.aiExposure2027 : o.aiExposure2028;
   const outlook = year === 2027 ? o.hiringOutlook2027 : o.hiringOutlook2028;
   const exposureDelta = o.aiExposure2028 - o.aiExposure2027;
   const outlookDelta = o.hiringOutlook2028 - o.hiringOutlook2027;

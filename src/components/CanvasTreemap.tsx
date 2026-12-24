@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useMemo, useCallback } from 'react';
+import { useRef, useState, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
 import type { Occupation, Year, ActiveLayer, AreaScale, TileRect, TreemapResult } from '../types';
 import { getTileColor, getVerdictColor } from '../lib/colors';
 import { formatWorkforceShort, getMetricValue } from '../lib/format';
@@ -81,7 +81,7 @@ function drawCanvas(
     ctx.save();
     ctx.rect(g.x, g.y, g.w, g.h);
     ctx.clip();
-    ctx.fillStyle = bgColor === '#121316' ? '#64748B' : '#4B5563';
+    ctx.fillStyle = bgColor === '#0C1523' ? '#A4B4CA' : '#4B5563';
     ctx.font = '600 9px ui-sans-serif, system-ui, sans-serif';
     const maxW = g.w - 12;
     ctx.fillText(truncateText(ctx, g.name.toUpperCase(), maxW), g.x + 6, g.y + 3);
@@ -208,9 +208,7 @@ export default function CanvasTreemap({
   const rafRef = useRef<number | null>(null);
   const layoutRef = useRef<TreemapResult>({ tiles: [], groups: [] });
   const stateRef = useRef({ activeLayer, year, selectedId, compareList });
-  stateRef.current = { activeLayer, year, selectedId, compareList };
   const bgColorRef = useRef(bgColor);
-  bgColorRef.current = bgColor;
 
   // Resize observer
   useEffect(() => {
@@ -230,7 +228,11 @@ export default function CanvasTreemap({
     () => computeTreemap(occupations, dims, areaScale),
     [occupations, dims, areaScale],
   );
-  layoutRef.current = layout;
+  useLayoutEffect(() => {
+    stateRef.current = { activeLayer, year, selectedId, compareList };
+    bgColorRef.current = bgColor;
+    layoutRef.current = layout;
+  }, [activeLayer, year, selectedId, compareList, bgColor, layout]);
 
   const redraw = useCallback(() => {
     const canvas = canvasRef.current;
