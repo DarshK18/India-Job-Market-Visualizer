@@ -3,6 +3,7 @@ import { OCCUPATION_DOCS, POLICY_DOCS, type KnowledgeDoc } from './knowledgeCorp
 import { chatbotCache } from './cache';
 import { findCropProfiles, getAgricultureGroup } from '../data/agricultureProfiles';
 import { getAgricultureOverview } from '../data/agricultureRoles';
+import { isAgentQuestion, getAgentImpact } from '../data/agentImpact';
 
 export interface Citation {
   index: number;
@@ -108,6 +109,10 @@ export async function runChatbotQuery(rawQuery: string): Promise<ChatbotState> {
     return result;
   }
   const occupation = findOccupation(query);
+  if (isAgentQuestion(query) && !occupation) {
+    return { ...empty, verificationPassed: true, draftAnswer:
+      'AI agents can execute multi-step workflows using tools. Skills package reusable instructions and resources, while Claude Code slash commands trigger configured workflows.\n\nIn software, routine coding and tests may shift toward agents, increasing the importance of review and integration. In BPO and finance, document processing and routine replies may change. In agriculture and care, physical work and accountable human decisions remain important.\n\nAdoption varies by employer, cost and safeguards. Name an occupation to explore its impact.' };
+  }
   const separated = query.split(/\s+(?:and|or|vs\.?|versus|with|&|\/)\s+/i)
     .map(part => findOccupation(part)).filter(o => o !== undefined);
   const matches = [...new Map(separated.map(o => [o.id, o])).values()].slice(0, 3);
@@ -139,6 +144,11 @@ export async function runChatbotQuery(rawQuery: string): Promise<ChatbotState> {
       `- **Hiring outlook:** ${o.hiringOutlook2027}% in 2027 and ${o.hiringOutlook2028}% in 2028. [1]`,
       `- **Context:** ${getAgricultureOverview(o.id) ?? o.tldr} [1]`,
     ];
+    if (isAgentQuestion(query)) {
+      const impact = getAgentImpact(o);
+      lines.push('', '**Agent workflow impact**', impact.workflow, impact.effect, impact.check,
+        'This is a qualitative scenario. The dataset scores are unchanged.');
+    }
     if (o.taskSplit) lines.push(`- **Task split:** ${o.taskSplit.automatedPct}% automated, ${o.taskSplit.augmentedPct}% augmented, ${o.taskSplit.humanCorePct}% human-core. [1]`);
     if (o.pivotSkills2027?.length) lines.push(`- **Pivot skills:** ${o.pivotSkills2027.join(', ')}. [1]`);
     lines.push('', 'These are project estimates. Exposure describes task impact and does not predict job loss.');

@@ -17,6 +17,8 @@ import AgricultureExplorer, { CropDetailContent } from './components/Agriculture
 import SectorBrowser from './components/SectorBrowser';
 import { findCropProfiles, getAgricultureGroup } from './data/agricultureProfiles';
 import { getAgricultureOverview, getAgricultureWorkProfile } from './data/agricultureRoles';
+import { AGENT_SOURCES, getAgentImpact } from './data/agentImpact';
+import AgentImpactBrief from './components/AgentImpactBrief';
 
 // ── Constants ────────────────────────────────────────────────
 
@@ -351,6 +353,16 @@ export default function App() {
               {compareList.includes(selectedOccupation.id) ? 'Remove from Compare' : 'Add to Compare'}
             </button>
             {getAgricultureOverview(selectedOccupation.id) && <p className="crop-note">Figures below describe the tracked occupation.</p>}
+            <details className="sidebar-section">
+              <summary>AI agents &amp; skills impact</summary>
+              <div className="sidebar-section-body space-y-2 text-[11px] leading-relaxed" style={{ color: theme.muted }}>
+                <p><strong>Workflow</strong> · {getAgentImpact(selectedOccupation).workflow}</p>
+                <p><strong>Job impact</strong> · {getAgentImpact(selectedOccupation).effect}</p>
+                <p>{getAgentImpact(selectedOccupation).check}</p>
+                <p>Qualitative scenario for {year}. Existing scores remain project estimates.</p>
+                {AGENT_SOURCES.map(source => <a key={source.url} className="block underline" href={source.url} target="_blank" rel="noreferrer">{source.title}</a>)}
+              </div>
+            </details>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <div className="text-[9px]" style={{ color: theme.faint }}>Median Pay</div>
@@ -618,6 +630,7 @@ export default function App() {
           </div>
           <InsightCarousel activeLayer={activeLayer} onLayer={layer => { setActiveLayer(layer); notify('Map layer updated'); }} />
         </section>
+        <AgentImpactBrief />
         <div id="exploration-panel">
           {selectedDivision !== null && <SectorBrowser divisionId={selectedDivision} occupations={INDIA_OCCUPATIONS}
             onSelect={handleSelect} onCrop={selectCrop} onClose={() => setSelectedDivision(null)} />}
