@@ -10,6 +10,7 @@ export default function EditorialAboutSection({ dark }: EditorialAboutSectionPro
   return (
     <section
       id="about-and-data"
+      data-guide="about"
       className="border-t px-8 py-12"
       style={{ borderColor }}
     >

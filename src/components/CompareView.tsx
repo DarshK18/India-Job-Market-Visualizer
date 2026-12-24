@@ -81,7 +81,7 @@ export default function CompareView({ compareList, occupations, year, onRemove, 
         <p className="text-[11px] text-[#64748B] mb-6">{items.length} of 3 occupations pinned · Forecast {year}</p>
 
         {/* Comparison cards */}
-        <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+        <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))' }}>
           {items.map(o => {
             const verdict = year === 2027 ? o.verdict2027 : o.verdict2028;
             const outlook = year === 2027 ? o.hiringOutlook2027 : o.hiringOutlook2028;

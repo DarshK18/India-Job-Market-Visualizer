@@ -1,6 +1,6 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useToastStack } from './components/useToastStack';
-import { Moon, Sun, Layers3 } from 'lucide-react';
+import { Moon, Sun, Layers3, Compass, GitCompareArrows, Plus, Check } from 'lucide-react';
 import { InsightCarousel, Odometer, TextDecoder } from './components/VisualEffects';
 import type { Year, ActiveLayer, AreaScale, Occupation, TooltipData } from './types';
 import { INDIA_OCCUPATIONS } from './data/indiaOccupations';
@@ -11,6 +11,8 @@ import { exportPromptMd } from './lib/exportMd';
 import CanvasTreemap from './components/CanvasTreemap';
 import EditorialAboutSection from './components/EditorialAboutSection';
 import JobVisualizerChatbot from './components/JobVisualizerChatbot';
+import IntroGuideModal from './components/IntroGuideModal';
+import CompareView from './components/CompareView';
 
 // ── Constants ────────────────────────────────────────────────
 
@@ -142,6 +144,13 @@ function ColorLegend({ layer, theme }: { layer: ActiveLayer; theme: typeof DARK 
 // ── Main Component ───────────────────────────────────────────
 
 export default function App() {
+  const [guideOpen, setGuideOpen] = useState(() => {
+    try { return localStorage.getItem('india-jobs-guide-seen-v2') !== 'true'; } catch { return true; }
+  });
+  const [compareList, setCompareList] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const [year, setYear] = useState<Year>(2027);
   const [activeLayer, setActiveLayer] = useState<ActiveLayer>('exposure');
   const [areaScale, setAreaScale] = useState<AreaScale>('total');
@@ -167,6 +176,13 @@ export default function App() {
     notify(dark ? 'Light theme enabled' : 'Dark theme enabled');
   };
   const [tierFilter, setTierFilter] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selectedId && sidebarRef.current) sidebarRef.current.scrollTop = 0;
+  }, [selectedId]);
+  useEffect(() => {
+    if (compareOpen && mainRef.current) mainRef.current.scrollTop = 0;
+  }, [compareOpen]);
 
   const theme = dark ? DARK : LIGHT;
 
@@ -234,6 +250,7 @@ export default function App() {
 
   const handleSelect = useCallback((id: string) => {
     setSelectedId(id);
+    setCompareOpen(false);
   }, []);
 
   const handleBack = useCallback(() => {
@@ -241,8 +258,39 @@ export default function App() {
   }, []);
 
   const scrollToAbout = useCallback(() => {
+    setCompareOpen(false);
+    window.setTimeout(() => {
     document.getElementById('about-and-data')?.scrollIntoView({ behavior: 'smooth' });
+    }, 0);
   }, []);
+
+  const closeGuide = useCallback(() => {
+    setGuideOpen(false);
+    try { localStorage.setItem('india-jobs-guide-seen-v2', 'true'); } catch { /* storage unavailable */ }
+  }, []);
+
+  const openGuide = () => {
+    setCompareOpen(false);
+    setSelectedId(null);
+    setGuideOpen(true);
+  };
+
+  const prepareGuideStep = useCallback((target?: string) => {
+    if (target !== 'compare') setCompareOpen(false);
+    if (target === 'metrics' || target === 'year-scale' || target === 'search') setSelectedId(null);
+  }, []);
+
+  const toggleCompare = (id: string) => {
+    if (compareList.includes(id)) {
+      setCompareList(list => list.filter(item => item !== id));
+      notify('Role removed from comparison');
+    } else if (compareList.length < 3) {
+      setCompareList(list => [...list, id]);
+      notify('Role added to comparison');
+    } else {
+      notify('Compare up to three roles at a time');
+    }
+  };
 
   // ── Render ─────────────────────────────────────────────────
 
@@ -251,7 +299,13 @@ export default function App() {
   return (
     <div className={`market-app ${dark ? 'theme-dark' : 'theme-light'} h-screen flex overflow-hidden`} style={{ background: theme.bg, color: theme.text }}>
       {/* ── Left Sidebar (270px) ── */}
-      <aside className="w-[270px] shrink-0 flex flex-col overflow-y-auto border-r" style={{ borderColor: theme.border }}>
+      <aside ref={sidebarRef} className="w-[270px] shrink-0 flex flex-col overflow-y-auto border-r" style={{ borderColor: theme.border }}>
+        <div className="guide-toolbar">
+          <button onClick={openGuide}><Compass size={15} /> Guide</button>
+          <button data-guide="compare" onClick={() => setCompareOpen(value => !value)}>
+            <GitCompareArrows size={15} /> {compareOpen ? 'Map' : `Compare (${compareList.length})`}
+          </button>
+        </div>
         {showRoleDetail && selectedOccupation ? (
           /* ── Role Detail View ── */
           <div className="p-4 space-y-3">
@@ -260,6 +314,10 @@ export default function App() {
               <h2 className="text-[15px] font-semibold leading-tight" style={{ color: theme.text }}>{selectedOccupation.title}</h2>
               <p className="text-[10px] mt-0.5" style={{ color: theme.faint }}>NCO-{selectedOccupation.ncoCode} · {selectedOccupation.sector}</p>
             </div>
+            <button className="compare-add" onClick={() => toggleCompare(selectedOccupation.id)}>
+              {compareList.includes(selectedOccupation.id) ? <Check size={14} /> : <Plus size={14} />}
+              {compareList.includes(selectedOccupation.id) ? 'Remove from Compare' : 'Add to Compare'}
+            </button>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <div className="text-[9px]" style={{ color: theme.faint }}>Median Pay</div>
@@ -369,7 +427,7 @@ export default function App() {
             </div>
 
             {/* Metric selector */}
-            <div className="space-y-0.5">
+            <div className="space-y-0.5" data-guide="metrics">
               {METRICS.map(m => (
                 <button
                   key={m.id}
@@ -385,6 +443,7 @@ export default function App() {
               ))}
             </div>
 
+            <div data-guide="year-scale">
             {/* Year toggle */}
             <div className="flex items-center gap-2 text-[11px]">
               <span style={{ color: theme.faint }}>Year:</span>
@@ -392,7 +451,6 @@ export default function App() {
               <span style={{ color: theme.faint }}>|</span>
               <button onClick={() => setYear(2028)} style={{ color: year === 2028 ? theme.text : theme.faint }}>2028</button>
             </div>
-
             {/* Scale toggle */}
             <div className="flex items-center gap-2 text-[11px]">
               <span style={{ color: theme.faint }}>Size:</span>
@@ -400,9 +458,11 @@ export default function App() {
               <span style={{ color: theme.faint }}>|</span>
               <button onClick={() => setAreaScale('formal')} style={{ color: areaScale === 'formal' ? theme.text : theme.faint }}>Urban Focus</button>
             </div>
+            </div>
 
             {/* Search */}
             <input
+              data-guide="search"
               type="text"
               placeholder="Filter roles..."
               value={searchQuery}
@@ -410,6 +470,11 @@ export default function App() {
               className="w-full text-[12px] px-2 py-1.5 outline-none rounded"
               style={{ background: theme.inputBg, color: theme.text, border: `1px solid ${theme.border}` }}
             />
+            {searchQuery.trim() && <div className="search-results" aria-label="Matching roles">
+              {filteredOccupations.slice(0, 8).map(o => <button key={o.id} onClick={() => handleSelect(o.id)}>{o.title}</button>)}
+              {!filteredOccupations.length && <span>No matching roles.</span>}
+              {filteredOccupations.length > 8 && <span>Showing 8 of {filteredOccupations.length} matches</span>}
+            </div>}
 
             {/* Inline stats */}
             <div className="space-y-1.5">
@@ -485,7 +550,9 @@ export default function App() {
       </aside>
 
       {/* ── Right Main Area ── */}
-      <main className="flex-1 h-full overflow-y-auto relative">
+      <main ref={mainRef} className="flex-1 h-full overflow-y-auto relative">
+        {compareOpen ? <CompareView compareList={compareList} occupations={INDIA_OCCUPATIONS} year={year}
+          onRemove={toggleCompare} onBackToMap={() => setCompareOpen(false)} /> : <>
         <section className="market-hero">
           <div className="hero-copy">
             <div className="hero-kicker"><span className="live-dot" /> INDIA LABOUR INTELLIGENCE</div>
@@ -500,7 +567,7 @@ export default function App() {
           <InsightCarousel activeLayer={activeLayer} onLayer={layer => { setActiveLayer(layer); notify('Map layer updated'); }} />
         </section>
         <div className="map-heading"><div><Layers3 size={16} /><strong>Workforce map</strong></div><span>Select a tile to inspect a role</span></div>
-        <div className="map-canvas relative">
+        <div className="map-canvas relative" data-guide="map">
           <CanvasTreemap
             occupations={filteredOccupations}
             activeLayer={activeLayer}
@@ -508,12 +575,15 @@ export default function App() {
             areaScale={areaScale}
             selectedId={selectedId}
             onSelect={handleSelect}
+            compareList={compareList}
+            onCompare={toggleCompare}
             onHover={handleHover}
             bgColor={theme.bg}
           />
         </div>
 
         <EditorialAboutSection dark={dark} />
+        </>}
 
         {/* Inline floating tooltip */}
         {tooltip && (
@@ -537,6 +607,7 @@ export default function App() {
       </main>
 
       <JobVisualizerChatbot onSelectOccupation={handleSelect} dark={dark} onNotify={notify} />
+      {guideOpen && <IntroGuideModal open={guideOpen} onClose={closeGuide} onNavigate={prepareGuideStep} />}
       {wipe && <div aria-hidden="true" className={`theme-wipe ${dark ? 'wipe-dark' : 'wipe-light'}`} />}
       {stack}
     </div>
