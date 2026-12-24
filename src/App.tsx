@@ -3,7 +3,7 @@ import { useToastStack } from './components/useToastStack';
 import { Moon, Sun, Layers3, Compass, GitCompareArrows, Plus, Check } from 'lucide-react';
 import { InsightCarousel, Odometer, TextDecoder } from './components/VisualEffects';
 import type { Year, ActiveLayer, AreaScale, Occupation, TooltipData } from './types';
-import { INDIA_OCCUPATIONS } from './data/indiaOccupations';
+import { INDIA_OCCUPATIONS, ncoDivisions } from './data/indiaOccupations';
 import { getTotalWorkforce } from './utils/metrics';
 import { formatWorkforce, formatPay, formatPercent, getMetricValue } from './lib/format';
 import { getVerdictColor, getExposureColor, getPayColor, verdictLabels, verdictLegendItems, formalityLegendItems, exposureStopsExport, payStopsExport } from './lib/colors';
@@ -13,6 +13,10 @@ import EditorialAboutSection from './components/EditorialAboutSection';
 import JobVisualizerChatbot from './components/JobVisualizerChatbot';
 import IntroGuideModal from './components/IntroGuideModal';
 import CompareView from './components/CompareView';
+import AgricultureExplorer, { CropDetailContent } from './components/AgricultureExplorer';
+import SectorBrowser from './components/SectorBrowser';
+import { findCropProfiles, getAgricultureGroup } from './data/agricultureProfiles';
+import { getAgricultureOverview, getAgricultureWorkProfile } from './data/agricultureRoles';
 
 // ── Constants ────────────────────────────────────────────────
 
@@ -156,6 +160,8 @@ export default function App() {
   const [areaScale, setAreaScale] = useState<AreaScale>('total');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedCrop, setSelectedCrop] = useState<string | null>(null);
+  const [selectedDivision, setSelectedDivision] = useState<number | null>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
   const [dark, setDark] = useState(() => {
     try { return localStorage.getItem('market-theme') !== 'light'; } catch { return true; }
@@ -181,16 +187,23 @@ export default function App() {
     if (selectedId && sidebarRef.current) sidebarRef.current.scrollTop = 0;
   }, [selectedId]);
   useEffect(() => {
+    if (selectedDivision !== null || (selectedId && getAgricultureOverview(selectedId))) {
+      document.getElementById('exploration-panel')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }, [selectedDivision, selectedId]);
+  useEffect(() => {
     if (compareOpen && mainRef.current) mainRef.current.scrollTop = 0;
   }, [compareOpen]);
 
   const theme = dark ? DARK : LIGHT;
+  const cropMatches = useMemo(() => findCropProfiles(searchQuery), [searchQuery]);
 
   const filteredOccupations = useMemo(() => {
     let result = INDIA_OCCUPATIONS;
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(o => o.title.toLowerCase().includes(q) || o.ncoCode.includes(q));
+      const q = searchQuery.trim().toLowerCase();
+      result = result.filter(o => o.title.toLowerCase().includes(q) || o.ncoCode.includes(q) ||
+        cropMatches.some(match => match.parentId === o.id));
     }
     if (tierFilter) {
       const tier = TIERS.find(t => t.id === tierFilter);
@@ -202,12 +215,14 @@ export default function App() {
       }
     }
     return result;
-  }, [searchQuery, tierFilter, year]);
+  }, [searchQuery, tierFilter, year, cropMatches]);
 
   const selectedOccupation = useMemo(
     () => INDIA_OCCUPATIONS.find(o => o.id === selectedId) ?? null,
     [selectedId],
   );
+  const roleDrivers = selectedOccupation?.keyDrivers?.filter(driver =>
+    driver !== selectedOccupation.tldr && driver !== selectedOccupation.frictionOrBottleneck) ?? [];
 
   const totalWorkforce = useMemo(() => getTotalWorkforce(INDIA_OCCUPATIONS), []);
   const weightedAvg = useMemo(() => getWeightedAvg(filteredOccupations, activeLayer, year), [filteredOccupations, activeLayer, year]);
@@ -248,13 +263,30 @@ export default function App() {
     else setTooltip(null);
   }, []);
 
-  const handleSelect = useCallback((id: string) => {
+  const handleSelect = useCallback((id: string, cropId?: string) => {
     setSelectedId(id);
+    setSelectedCrop(cropId ?? null);
+    setSelectedDivision(null);
     setCompareOpen(false);
   }, []);
 
+  const selectCrop = (parentId: string, cropId: string) => {
+    setSelectedId(parentId);
+    setSelectedCrop(cropId);
+    setSelectedDivision(null);
+    setCompareOpen(false);
+  };
+
+  const selectDivision = (id: number) => {
+    setSelectedDivision(id);
+    setSelectedId(null);
+    setSelectedCrop(null);
+    setCompareOpen(false);
+  };
+
   const handleBack = useCallback(() => {
     setSelectedId(null);
+    setSelectedCrop(null);
   }, []);
 
   const scrollToAbout = useCallback(() => {
@@ -318,6 +350,7 @@ export default function App() {
               {compareList.includes(selectedOccupation.id) ? <Check size={14} /> : <Plus size={14} />}
               {compareList.includes(selectedOccupation.id) ? 'Remove from Compare' : 'Add to Compare'}
             </button>
+            {getAgricultureOverview(selectedOccupation.id) && <p className="crop-note">Figures below describe the tracked occupation.</p>}
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <div className="text-[9px]" style={{ color: theme.faint }}>Median Pay</div>
@@ -369,15 +402,15 @@ export default function App() {
             )}
             <div>
               <div className="text-[9px] mb-1" style={{ color: theme.faint }}>
-                {selectedOccupation.isImprovedByAI ? 'Why Improved by AI' : 'Why Not Improved by AI'}
+                {getAgricultureOverview(selectedOccupation.id) ? 'Occupation overview' : selectedOccupation.isImprovedByAI ? 'Why Improved by AI' : 'Why Not Improved by AI'}
               </div>
-              <p className="text-[11px] leading-relaxed" style={{ color: theme.muted }}>{selectedOccupation.tldr}</p>
+              <p className="text-[11px] leading-relaxed" style={{ color: theme.muted }}>{getAgricultureOverview(selectedOccupation.id) ?? selectedOccupation.tldr}</p>
             </div>
-            {selectedOccupation.keyDrivers && selectedOccupation.keyDrivers.length > 0 && (
+            {!getAgricultureOverview(selectedOccupation.id) && roleDrivers.length > 0 && (
               <div>
                 <div className="text-[9px] mb-1" style={{ color: theme.faint }}>Key Drivers</div>
                 <ul className="space-y-1">
-                  {selectedOccupation.keyDrivers.map((d, i) => (
+                  {roleDrivers.map((d, i) => (
                     <li key={i} className="text-[11px] leading-relaxed flex items-start gap-1.5" style={{ color: theme.muted }}>
                       <span className="mt-1.5 w-1 h-1 rounded-full shrink-0" style={{ background: theme.faint }} />
                       {d}
@@ -386,7 +419,7 @@ export default function App() {
                 </ul>
               </div>
             )}
-            {selectedOccupation.frictionOrBottleneck && (
+            {!getAgricultureOverview(selectedOccupation.id) && selectedOccupation.frictionOrBottleneck && (
               <div>
                 <div className="text-[9px] mb-1" style={{ color: theme.faint }}>India-Specific Context</div>
                 <p className="text-[11px] leading-relaxed" style={{ color: theme.muted }}>{selectedOccupation.frictionOrBottleneck}</p>
@@ -398,9 +431,9 @@ export default function App() {
                 <p className="text-[11px]" style={{ color: theme.muted }}>{selectedOccupation.topIndianHubs.join(' · ')}</p>
               </div>
             )}
-            {selectedOccupation.pivotSkills2027 && selectedOccupation.pivotSkills2027.length > 0 && (
+            {!getAgricultureOverview(selectedOccupation.id) && selectedOccupation.pivotSkills2027 && selectedOccupation.pivotSkills2027.length > 0 && (
               <div>
-                <div className="text-[9px] mb-1" style={{ color: theme.faint }}>Pivot Skills 2027</div>
+                <div className="text-[9px] mb-1" style={{ color: theme.faint }}>Sector skill pathways</div>
                 <p className="text-[11px]" style={{ color: theme.muted }}>{selectedOccupation.pivotSkills2027.join(' · ')}</p>
               </div>
             )}
@@ -471,11 +504,23 @@ export default function App() {
               style={{ background: theme.inputBg, color: theme.text, border: `1px solid ${theme.border}` }}
             />
             {searchQuery.trim() && <div className="search-results" aria-label="Matching roles">
+              {cropMatches.map(({ parentId, profile }) => <button key={parentId + profile.id}
+                onClick={() => selectCrop(parentId, profile.id)}>{profile.name} · Crop profile</button>)}
               {filteredOccupations.slice(0, 8).map(o => <button key={o.id} onClick={() => handleSelect(o.id)}>{o.title}</button>)}
               {!filteredOccupations.length && <span>No matching roles.</span>}
               {filteredOccupations.length > 8 && <span>Showing 8 of {filteredOccupations.length} matches</span>}
             </div>}
 
+            <label className="sector-select">Browse a sector
+              <select value={selectedDivision ?? ''} onChange={e => { if (e.target.value) selectDivision(Number(e.target.value)); }}>
+                <option value="">Choose sector</option>
+                {ncoDivisions.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </label>
+
+            <details className="sidebar-section">
+              <summary>Map statistics</summary>
+              <div className="sidebar-section-body space-y-3">
             {/* Inline stats */}
             <div className="space-y-1.5">
               <div className="flex justify-between text-[11px]">
@@ -504,6 +549,11 @@ export default function App() {
               </div>
             </div>
 
+              </div>
+            </details>
+            <details className="sidebar-section">
+              <summary>Filters &amp; color legend{tierFilter ? ' · Active' : ''}</summary>
+              <div className="sidebar-section-body space-y-3">
             {/* Tier breakdown */}
             <div>
               <div className="text-[10px] mb-1" style={{ color: theme.faint }}>Breakdown by Tier</div>
@@ -530,6 +580,8 @@ export default function App() {
               <div className="text-[10px] mb-1" style={{ color: theme.faint }}>Color Legend</div>
               <ColorLegend layer={activeLayer} theme={theme} />
             </div>
+              </div>
+            </details>
 
             {/* Footer */}
             <div className="pt-2 border-t flex items-center justify-between text-[10px]" style={{ borderColor: theme.border }}>
@@ -566,7 +618,22 @@ export default function App() {
           </div>
           <InsightCarousel activeLayer={activeLayer} onLayer={layer => { setActiveLayer(layer); notify('Map layer updated'); }} />
         </section>
-        <div className="map-heading"><div><Layers3 size={16} /><strong>Workforce map</strong></div><span>Select a tile to inspect a role</span></div>
+        <div id="exploration-panel">
+          {selectedDivision !== null && <SectorBrowser divisionId={selectedDivision} occupations={INDIA_OCCUPATIONS}
+            onSelect={handleSelect} onCrop={selectCrop} onClose={() => setSelectedDivision(null)} />}
+          {selectedId && getAgricultureGroup(selectedId) && <AgricultureExplorer
+            key={selectedId} parentId={selectedId} cropId={selectedCrop} onCrop={setSelectedCrop} />}
+          {selectedId && getAgricultureWorkProfile(selectedId) && <section className="crop-explorer">
+            <div className="crop-kicker">AGRICULTURE EXPLORER</div>
+            <h2>{selectedOccupation?.title}</h2>
+            <p className="crop-intro">{getAgricultureWorkProfile(selectedId)!.work}</p>
+            <details><summary className="crop-expand">Want an in-depth breakdown?</summary>
+              <CropDetailContent profile={getAgricultureWorkProfile(selectedId)!} />
+            </details>
+          </section>}
+        </div>
+        <div className="map-heading"><div><Layers3 size={16} /><strong>Workforce map</strong></div><span>Select a tile or sector heading</span></div>
+        <div className="map-color-key"><span>Color scale</span><ColorLegend layer={activeLayer} theme={theme} /></div>
         <div className="map-canvas relative" data-guide="map">
           <CanvasTreemap
             occupations={filteredOccupations}
@@ -575,6 +642,7 @@ export default function App() {
             areaScale={areaScale}
             selectedId={selectedId}
             onSelect={handleSelect}
+            onSelectDivision={selectDivision}
             compareList={compareList}
             onCompare={toggleCompare}
             onHover={handleHover}

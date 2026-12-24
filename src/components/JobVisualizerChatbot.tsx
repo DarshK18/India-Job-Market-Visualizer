@@ -3,9 +3,11 @@ import { MessageSquare, Trash2, X, Send, ChevronDown, ChevronRight, History, Squ
 import type { Citation } from '../chatbot/graph';
 import { streamChatbotQuery } from '../chatbot/stream';
 import { chatbotCache } from '../chatbot/cache';
+import { getAgricultureGroup } from '../data/agricultureProfiles';
+import { CropDetailContent } from './AgricultureExplorer';
 
 interface JobVisualizerChatbotProps {
-  onSelectOccupation: (id: string) => void;
+  onSelectOccupation: (id: string, cropId?: string) => void;
   dark?: boolean;
   onNotify?: (message: string) => void;
 }
@@ -19,6 +21,7 @@ interface ChatMessage {
   cacheHit?: boolean;
   citations?: Citation[];
   matchedOccupationId?: string;
+  cropDetails?: { parentId: string; cropId: string }[];
   status?: 'streaming' | 'complete' | 'stopped';
 }
 
@@ -95,6 +98,7 @@ export default function JobVisualizerChatbot({
   const pinnedToBottom = useRef(true);
   const lastSavedHistory = useRef('');
   const [expandedSources, setExpandedSources] = useState<Record<string, boolean>>({});
+  const [expandedCrops, setExpandedCrops] = useState<Record<string, boolean>>({});
   const [highlightedCite, setHighlightedCite] = useState<{ msgId: string; idx: number } | null>(null);
 
   useEffect(() => {
@@ -200,6 +204,7 @@ export default function JobVisualizerChatbot({
     stopStream();
     setMessages([]);
     setExpandedSources({});
+    setExpandedCrops({});
     setHighlightedCite(null);
     setConfirmDelete(false);
     setHistoryOpen(false);
@@ -394,16 +399,30 @@ export default function JobVisualizerChatbot({
                   {msg.status === 'streaming' && <span className="stream-caret" aria-hidden="true" />}
                 </div>
 
+                {msg.status !== 'streaming' && !!msg.cropDetails?.length && <div className="chat-crop-details">
+                  <button className="crop-expand" aria-expanded={!!expandedCrops[msg.id]}
+                    onClick={() => setExpandedCrops(prev => ({ ...prev, [msg.id]: !prev[msg.id] }))}>
+                    {expandedCrops[msg.id] ? 'Hide in-depth details' : 'Want an in-depth breakdown?'}
+                    {expandedCrops[msg.id] ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                  </button>
+                  {expandedCrops[msg.id] && msg.cropDetails.map(({ parentId, cropId }) => {
+                    const profile = getAgricultureGroup(parentId)?.crops.find(c => c.id === cropId);
+                    return profile && <div key={parentId + cropId} className="chat-crop-profile">
+                      <strong>{profile.name}</strong><CropDetailContent profile={profile} />
+                    </div>;
+                  })}
+                </div>}
+
                 {/* Locate Role on Treemap */}
                 {msg.status !== 'streaming' && msg.matchedOccupationId && (
                   <div>
                     <button
                       type="button"
-                      onClick={() => onSelectOccupation(msg.matchedOccupationId!)}
+                      onClick={() => onSelectOccupation(msg.matchedOccupationId!, msg.cropDetails?.[0]?.cropId)}
                       className="text-[11px] font-medium underline underline-offset-2 hover:opacity-80 transition-opacity"
                       style={{ color: palette.text }}
                     >
-                      Locate Role on Treemap →
+                      {msg.cropDetails?.length ? 'Open crop explorer →' : 'Locate Role on Treemap →'}
                     </button>
                   </div>
                 )}

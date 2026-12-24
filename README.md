@@ -30,6 +30,9 @@ npm test
 - Blue, green and yellow gradient styling across the dashboard, exposure map and chatbot, with a persistent light/dark preference and animated theme wipe.
 - Animated numeric displays, a text decoder, layered insight cards and dismissible notifications.
 - A chatbot with incremental responses, a typing indicator and a stop button. History is saved locally and can be collapsed or deleted.
+- Browse a sector from the sidebar or select its heading on the map. Agriculture includes searchable crop specializations and optional in-depth views of work, digital assistance, constraints and skills.
+
+Crop profiles are qualitative examples nested under the broader tracked occupations. They do not add workers to the dataset or provide separate crop-level forecasts.
 
 ## Chatbot and data
 

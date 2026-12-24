@@ -81,69 +81,6 @@ const PIVOT_SKILLS: Record<number, string[]> = {
   9: ['AI-assisted pre-visualization', 'Neural dubbing & lip-sync production', 'Generative content & VFX workflows'],
 };
 
-const DRIVERS: Record<number, Record<string, [string, string, string]>> = {
-  0: {
-    I: ['AI copilots boost coding throughput 40-60%', 'Automated code review scales QA', 'Architects gain leverage over larger systems'],
-    E: ['AI-native roles emerge at ML-product intersection', 'LLM evaluation becomes a distinct discipline', 'Agentic workflow design creates senior IC tracks'],
-    D: ['LLMs generate boilerplate at zero marginal cost', 'Automated testing reduces manual QA headcount', 'Junior coding tasks collapse into prompt engineering'],
-    P: ['Embedded firmware needs physical-hardware integration', 'GPU ops demand rack-level expertise', 'Legacy mainframe knowledge is irreplaceable'],
-  },
-  1: {
-    I: ['AI summarization reduces handle time 25%', 'Sentiment analytics improve CSAT scores', 'Human agents escalate to complex empathy cases'],
-    E: ['AI-assisted CX orchestration emerges as a new role', 'Multilingual AI quality coaching becomes distinct', 'Conversational design creates new career tracks'],
-    D: ['Voice AI handles L1 tier-1 queries autonomously', 'Chatbots resolve 60-70% of routine tickets', 'KYC/AML automated by document AI pipelines'],
-    P: ['Physical document verification requires presence', 'Executive coordination needs human judgment', 'Complex escalation needs emotional intelligence'],
-  },
-  2: {
-    I: ['AI-augmented audit tools reduce manual review 40%', 'Algorithmic trading expands analyst capacity', 'RegTech automation streamlines compliance'],
-    E: ['Quant ML roles emerge at AI-finance intersection', 'DeFi & tokenization create new specializations', 'AI-driven credit scoring becomes distinct'],
-    D: ['RPA automates routine bookkeeping & reconciliation', 'AI underwriting displaces manual credit assessment', 'Branch banking digitizes teller transactions'],
-    P: ['Litigation requires courtroom presence & advocacy', 'Insurance field agents need relationship trust', 'Complex M&A needs human negotiation judgment'],
-  },
-  3: {
-    I: ['Predictive maintenance reduces downtime 30%', 'Digital twins optimize production lines', 'AI quality inspection scales throughput'],
-    E: ['Cobot programming emerges as a new discipline', 'AI-driven supply chain design becomes distinct', 'Green energy AI roles create new tracks'],
-    D: ['RPA automates routine assembly line tasks', 'Computer vision replaces manual inspection', 'Automated ERP reduces admin headcount'],
-    P: ['Physical equipment repair needs hands-on expertise', 'Construction labor requires physical presence', 'Field operations cannot be remote'],
-  },
-  4: {
-    I: ['AI diagnostic tools enhance physician accuracy', 'Telemedicine platforms expand patient reach', 'Clinical decision support reduces errors'],
-    E: ['AI radiology interpretation emerges as distinct', 'Precision medicine roles create new tracks', 'Digital therapeutics becomes a discipline'],
-    D: ['AI medical coding automates documentation', 'Automated transcription displaces manual work', 'AI triage reduces front-desk headcount'],
-    P: ['Surgical procedures require physical dexterity', 'Bedside nursing needs human empathy & touch', 'Community health needs rural field presence'],
-  },
-  5: {
-    I: ['Precision agri-tech boosts yield 15-20%', 'AI crop disease detection reduces losses', 'Weather AI optimizes planting decisions'],
-    E: ['Drone-based crop monitoring becomes distinct', 'Agri-fintech roles emerge at tech-farm intersection', 'Vertical farming AI creates new tracks'],
-    D: ['Automated grading displaces manual sorting', 'AI market linkage reduces intermediary roles', 'Mechanization reduces manual labor demand'],
-    P: ['Manual harvesting requires physical labor', 'Livestock care needs hands-on presence', 'Rural farming depends on local knowledge'],
-  },
-  6: {
-    I: ['BIM & AI-assisted design reduce rework 25%', 'Drone surveying accelerates site mapping', 'AI safety monitoring reduces accidents'],
-    E: ['Green construction tech roles emerge', '3D-printed construction becomes distinct', 'AI project optimization creates new tracks'],
-    D: ['Automated quantity surveying reduces manual work', 'AI procurement displaces clerical roles', 'Drone inspection replaces manual surveys'],
-    P: ['Masonry & welding require physical skill', 'Plumbing & electrical need hands-on expertise', 'On-site supervision requires presence'],
-  },
-  7: {
-    I: ['Omnichannel AI boosts conversion 20%', 'Hyperlocal logistics optimization reduces costs', 'Personalized recommendations increase basket size'],
-    E: ['Conversational commerce emerges as distinct', 'Quick-commerce AI roles create new tracks', 'Live-streaming commerce becomes a discipline'],
-    D: ['Self-checkout reduces cashier demand', 'AI inventory management displaces manual stockers', 'Automated customer service reduces floor staff'],
-    P: ['Food preparation requires physical skill', 'Delivery requires physical mobility', 'In-store experience needs human presence'],
-  },
-  8: {
-    I: ['AI-personalized learning boosts outcomes 30%', 'EdTech platforms scale faculty reach', 'AI grading reduces administrative burden'],
-    E: ['AI tutor design emerges as distinct discipline', 'Immersive VR learning roles create new tracks', 'AI curriculum generation becomes a specialty'],
-    D: ['LLMs displace generic content writing', 'AI translation reduces subtitling demand', 'Automated SEO reduces manual optimization'],
-    P: ['Classroom teaching needs human empathy', 'Civil services require field administration', 'Police & armed forces need physical presence'],
-  },
-  9: {
-    I: ['AI neural dubbing & lip-sync unlock pan-India day-1 releases', 'AI pre-viz & virtual LED stages cut production costs 25-40%', 'AI editing & multilingual subtitles scale regional creators'],
-    E: ['AI-native entertainment roles emerge at tech-creative intersection', 'Generative VFX & digital twin stages become distinct', 'AI-personalized content creates new career tracks'],
-    D: ['AI voice cloning cuts multi-language dubbing costs ~10x', 'AI roto & auto-color compress post timelines 30-50%', 'Synthetic crowd generation replaces routine extras shoots'],
-    P: ['Live cultural rituals & folk performances are irreplaceably human', 'Physical camera rigs & set builds require on-site presence', 'Handcrafted idols & regional crafts have zero AI replacement'],
-  },
-};
-
 // ═══════════════════════════════════════════════════════════════
 //  DERIVATION FUNCTIONS
 // ═══════════════════════════════════════════════════════════════
@@ -193,13 +130,6 @@ function deriveWagePremium(exp28: number, verdictCode: string): number {
   }
 }
 
-function generateDrivers(divIdx: number, verdictCode: string): string[] {
-  const key = verdictCode === 'I' ? 'I' : verdictCode === 'E' ? 'E' : verdictCode === 'D' ? 'D' : 'P';
-  const set = DRIVERS[divIdx]?.[key];
-  if (set) return [...set];
-  return ['AI transforms daily workflow', 'Productivity gains reshape the role', 'Task composition shifts toward human-core work'];
-}
-
 // ═══════════════════════════════════════════════════════════════
 //  MAIN HYDRATOR
 // ═══════════════════════════════════════════════════════════════
@@ -236,7 +166,7 @@ export function hydrateCompactRoles(tuples: CompactRole[]): IndiaOccupation[] {
       whyImprovedOrNot: {
         headline,
         isImprovedByAI: isImproved,
-        primaryDrivers: generateDrivers(divIdx, verdictCode),
+        primaryDrivers: [headline, friction],
         frictionOrBottleneck: friction,
         taskSplit,
       },
