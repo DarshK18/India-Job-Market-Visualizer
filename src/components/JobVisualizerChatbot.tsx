@@ -222,6 +222,7 @@ export default function JobVisualizerChatbot({
     return (
       <button
         type="button"
+        data-guide="chat"
         onClick={() => setOpen(true)}
         className="chat-launcher fixed bottom-4 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full text-[12px] font-medium transition-opacity hover:opacity-90"
       >
@@ -233,6 +234,7 @@ export default function JobVisualizerChatbot({
 
   return (
     <div
+      data-guide="chat"
       className="chat-shell fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[420px] h-[75vh] sm:h-[580px] z-50 flex flex-col rounded-2xl overflow-hidden"
       style={{
         background: palette.panelBg,

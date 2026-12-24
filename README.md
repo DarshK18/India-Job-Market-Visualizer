@@ -25,6 +25,8 @@ npm test
 
 ## Interface
 
+- A first-visit guide explains each dashboard section, its purpose and available actions in English or Hindi. Reopen it from the sidebar’s Guide button.
+- Compare up to three occupations side by side. Select a map tile and choose Add to Compare, or Shift+click tiles, then open Compare in the sidebar.
 - Blue, green and yellow gradient styling across the dashboard, exposure map and chatbot, with a persistent light/dark preference and animated theme wipe.
 - Animated numeric displays, a text decoder, layered insight cards and dismissible notifications.
 - A chatbot with incremental responses, a typing indicator and a stop button. History is saved locally and can be collapsed or deleted.
