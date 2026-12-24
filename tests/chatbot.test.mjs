@@ -4,6 +4,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 const { runChatbotQuery } = await server.ssrLoadModule('/src/chatbot/graph.ts');
+const { streamChatbotQuery } = await server.ssrLoadModule('/src/chatbot/stream.ts');
 const { INDIA_OCCUPATIONS } = await server.ssrLoadModule('/src/data/indiaOccupations.ts');
 const { normalizeQuery, chatbotCache } = await server.ssrLoadModule('/src/chatbot/cache.ts');
 after(async () => { await server.close(); });
@@ -49,4 +50,24 @@ test('comparisons cite each matching record separately', async () => {
   assert.match(result.citations[0].title, /Registered Nurse/);
   assert.match(result.citations[1].title, /General Physician/);
   assert.ok(result.draftAnswer.includes('[2]'));
+});
+
+test('stream emits metadata, incremental text and completion', async () => {
+  const expected = await runChatbotQuery('nurse salary');
+  const events = [];
+  for await (const event of streamChatbotQuery('nurse salary', undefined, 0)) events.push(event);
+  assert.equal(events[0].type, 'start');
+  assert.equal(events[0].metadata.citations[0].id, expected.citations[0].id);
+  assert.equal(events.at(-1).type, 'done');
+  const deltas = events.filter(event => event.type === 'delta');
+  assert.ok(deltas.length > 1);
+  assert.equal(deltas.map(event => event.text).join(''), expected.draftAnswer);
+});
+
+test('stream stops when aborted', async () => {
+  const controller = new AbortController();
+  const stream = streamChatbotQuery('farmer salary', controller.signal, 0);
+  assert.equal((await stream.next()).value.type, 'start');
+  controller.abort();
+  await assert.rejects(stream.next(), { name: 'AbortError' });
 });

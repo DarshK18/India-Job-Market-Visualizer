@@ -6,7 +6,7 @@ import type { Year, ActiveLayer, AreaScale, Occupation, TooltipData } from './ty
 import { INDIA_OCCUPATIONS } from './data/indiaOccupations';
 import { getTotalWorkforce } from './utils/metrics';
 import { formatWorkforce, formatPay, formatPercent, getMetricValue } from './lib/format';
-import { getVerdictColor, verdictLabels, verdictLegendItems, formalityLegendItems, exposureStopsExport } from './lib/colors';
+import { getVerdictColor, getExposureColor, getPayColor, verdictLabels, verdictLegendItems, formalityLegendItems, exposureStopsExport, payStopsExport } from './lib/colors';
 import { exportPromptMd } from './lib/exportMd';
 import CanvasTreemap from './components/CanvasTreemap';
 import EditorialAboutSection from './components/EditorialAboutSection';
@@ -73,11 +73,11 @@ function getWeightedAvg(occupations: Occupation[], layer: ActiveLayer, year: Yea
 function getBarTiers(layer: ActiveLayer): { label: string; min: number; max: number; color: string }[] {
   switch (layer) {
     case 'exposure': return [
-      { label: '0–2', min: 0, max: 2, color: '#14532D' },
-      { label: '2–4', min: 2, max: 4, color: '#15803D' },
-      { label: '4–6', min: 4, max: 6, color: '#A16207' },
-      { label: '6–8', min: 6, max: 8, color: '#C2410C' },
-      { label: '8–10', min: 8, max: 11, color: '#DC2626' },
+      { label: '0–2', min: 0, max: 2, color: getExposureColor(1) },
+      { label: '2–4', min: 2, max: 4, color: getExposureColor(3) },
+      { label: '4–6', min: 4, max: 6, color: getExposureColor(5) },
+      { label: '6–8', min: 6, max: 8, color: getExposureColor(7) },
+      { label: '8–10', min: 8, max: 11, color: getExposureColor(9) },
     ];
     case 'outlook': return [
       { label: 'Decline', min: -100, max: 0, color: '#DC2626' },
@@ -86,11 +86,11 @@ function getBarTiers(layer: ActiveLayer): { label: string; min: number; max: num
       { label: 'Booming', min: 15, max: 100, color: '#14532D' },
     ];
     case 'pay': return [
-      { label: '<₹3L', min: 0, max: 3, color: '#1E293B' },
-      { label: '₹3–6L', min: 3, max: 6, color: '#475569' },
-      { label: '₹6–12L', min: 6, max: 12, color: '#7C6F3F' },
-      { label: '₹12–25L', min: 12, max: 25, color: '#CA8A04' },
-      { label: '>₹25L', min: 25, max: 100, color: '#F59E0B' },
+      { label: '<₹3L', min: 0, max: 3, color: getPayColor(2) },
+      { label: '₹3–6L', min: 3, max: 6, color: getPayColor(4) },
+      { label: '₹6–12L', min: 6, max: 12, color: getPayColor(9) },
+      { label: '₹12–25L', min: 12, max: 25, color: getPayColor(18) },
+      { label: '>₹25L', min: 25, max: 100, color: getPayColor(30) },
     ];
     default: return getBarTiers('exposure');
   }
@@ -123,7 +123,7 @@ function ColorLegend({ layer, theme }: { layer: ActiveLayer; theme: typeof DARK 
   );
   if (layer === 'pay') return (
     <div>
-      <div className="h-1.5 rounded-sm" style={{ background: 'linear-gradient(to right, #1E293B, #334155, #475569, #64748B, #7C6F3F, #A16207, #CA8A04, #D97706, #EA580C, #F59E0B)' }} />
+      <div className="h-1.5 rounded-sm" style={{ background: `linear-gradient(to right, ${payStopsExport.map(s => `${s.color} ${(s.stop - 1.5) / 36.5 * 100}%`).join(', ')})` }} />
       <div className="flex justify-between text-[9px] mt-0.5" style={{ color: theme.faint }}><span>₹1.5L</span><span>₹15L</span><span>₹38L</span></div>
     </div>
   );
@@ -374,7 +374,7 @@ export default function App() {
                 <button
                   key={m.id}
                   onClick={() => setActiveLayer(m.id)}
-                  className="block w-full text-left text-[12px] py-1 px-2 rounded transition-colors"
+                  className={`metric-option block w-full text-left text-[12px] py-1 px-2 rounded transition-colors ${activeLayer === m.id ? 'metric-active' : ''}`}
                   style={{
                     color: activeLayer === m.id ? theme.text : theme.muted,
                     background: activeLayer === m.id ? theme.hover : 'transparent',
