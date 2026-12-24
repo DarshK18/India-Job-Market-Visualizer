@@ -241,7 +241,7 @@ export default function App() {
   }, []);
 
   const scrollToAbout = useCallback(() => {
-    document.getElementById('about-and-prompt')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('about-and-data')?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
   // ── Render ─────────────────────────────────────────────────
@@ -468,7 +468,7 @@ export default function App() {
 
             {/* Footer */}
             <div className="pt-2 border-t flex items-center justify-between text-[10px]" style={{ borderColor: theme.border }}>
-              <button onClick={scrollToAbout} className="hover:opacity-80 transition-opacity" style={{ color: theme.faint }}>About &amp; Prompt</button>
+              <button onClick={scrollToAbout} className="hover:opacity-80 transition-opacity" style={{ color: theme.faint }}>About &amp; Data</button>
               <a
                 href="https://github.com/DarshK18/India-Job-Market-Visualizer.git"
                 target="_blank"
