@@ -19,15 +19,15 @@ npm test
 
 ## Interface
 
-- Blue, green and yellow gradient styling with a persistent light/dark preference and animated theme wipe.
+- Blue, green and yellow gradient styling across the dashboard, exposure map and chatbot, with a persistent light/dark preference and animated theme wipe.
 - Animated numeric displays, a text decoder, layered insight cards and dismissible notifications.
-- A chatbot with locally saved, collapsible history. Delete individual messages or clear all history and its answer cache.
+- A chatbot with incremental responses, a typing indicator and a stop button. History is saved locally and can be collapsed or deleted.
 
 ## Chatbot and data
 
 The chatbot matches questions to tracked occupation records and builds responses directly from their fields. It includes a link to the matching record and a citation panel. Questions without a confident match receive a request for a specific role. Explicit policy acronyms can return the corresponding project reference text.
 
-Answers run locally without API keys or external model calls. The browser stores up to 100 cached answers for 24 hours and up to 100 recent chat messages. Clearing history also clears the answer cache. Browser storage can be cleared in browser settings.
+Answers run locally without API keys or external model calls. The interface streams the grounded answer in small chunks as it is displayed. The browser stores up to 100 cached answers for 24 hours and up to 100 recent chat messages. Clearing history also clears the answer cache. Browser storage can be cleared in browser settings.
 
 Occupation records live in `src/data/`, with reference text in `src/chatbot/knowledgeCorpus.ts`. Scores, outlooks and other figures are project estimates. Source tags identify the references used by the project and do not independently validate every estimate. Check original publications before using the figures for research or decisions.
 

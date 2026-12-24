@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { MessageSquare, Trash2, X, Send, ChevronDown, ChevronRight, History } from 'lucide-react';
-import { runChatbotQuery, type Citation } from '../chatbot/graph';
+import { MessageSquare, Trash2, X, Send, ChevronDown, ChevronRight, History, Square } from 'lucide-react';
+import type { Citation } from '../chatbot/graph';
+import { streamChatbotQuery } from '../chatbot/stream';
 import { chatbotCache } from '../chatbot/cache';
 
 interface JobVisualizerChatbotProps {
@@ -18,6 +19,7 @@ interface ChatMessage {
   cacheHit?: boolean;
   citations?: Citation[];
   matchedOccupationId?: string;
+  status?: 'streaming' | 'complete' | 'stopped';
 }
 
 const QUICK_CHIPS = [
@@ -88,95 +90,114 @@ export default function JobVisualizerChatbot({
   const [historyOpen, setHistoryOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const requestVersion = useRef(0);
+  const controllerRef = useRef<AbortController | null>(null);
+  const messagesAreaRef = useRef<HTMLDivElement | null>(null);
+  const pinnedToBottom = useRef(true);
+  const lastSavedHistory = useRef('');
   const [expandedSources, setExpandedSources] = useState<Record<string, boolean>>({});
   const [highlightedCite, setHighlightedCite] = useState<{ msgId: string; idx: number } | null>(null);
-  const listEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-100))); } catch { /* storage unavailable */ }
+    try {
+      const serialized = JSON.stringify(messages.filter(m => m.status !== 'streaming').slice(-100));
+      if (serialized !== lastSavedHistory.current) {
+        localStorage.setItem(HISTORY_KEY, serialized);
+        lastSavedHistory.current = serialized;
+      }
+    } catch { /* storage unavailable */ }
   }, [messages]);
 
   useEffect(() => {
-    if (open) {
-      listEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (open && pinnedToBottom.current && messagesAreaRef.current) {
+      messagesAreaRef.current.scrollTop = messagesAreaRef.current.scrollHeight;
     }
   }, [messages, loading, open]);
 
+  useEffect(() => () => { controllerRef.current?.abort(); }, []);
+
   const palette = dark
     ? {
-        surface: '#181A20',
-        panelBg: '#14161B',
-        border: '#2A2D35',
-        text: '#E5E7EB',
-        muted: '#94A3B8',
-        faint: '#64748B',
-        inputBg: '#101216',
-        userBubble: '#1F222A',
-        assistantBubble: '#181A20',
-        chipBg: '#1F222A',
+        surface: '#142a42',
+        panelBg: '#0c192b',
+        border: '#2b4a64',
+        text: '#eaf4ff',
+        muted: '#afc8df',
+        faint: '#91adc5',
+        inputBg: '#10253b',
+        userBubble: '#194d86',
+        assistantBubble: '#14352f',
+        chipBg: '#1b3852',
       }
     : {
-        surface: '#FFFFFF',
-        panelBg: '#F8F9FA',
-        border: '#E2E8F0',
-        text: '#0F172A',
-        muted: '#475569',
-        faint: '#64748B',
-        inputBg: '#FFFFFF',
-        userBubble: '#E2E8F0',
-        assistantBubble: '#FFFFFF',
-        chipBg: '#F1F5F9',
+        surface: '#e2f2ff',
+        panelBg: '#f2f8ff',
+        border: '#b9d4e5',
+        text: '#16334b',
+        muted: '#365b74',
+        faint: '#47667c',
+        inputBg: '#ffffff',
+        userBubble: '#d4e8ff',
+        assistantBubble: '#e9f8ef',
+        chipBg: '#d8ebfb',
       };
+
+  const stopStream = () => {
+    requestVersion.current++;
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    setLoading(false);
+    setMessages(prev => prev.map(m => m.status === 'streaming'
+      ? { ...m, status: 'stopped', text: m.text || 'Response stopped.' } : m));
+  };
 
   const handleSend = async (queryText?: string) => {
     const q = (queryText ?? input).trim();
-    if (!q || loading) return;
+    if (!q || controllerRef.current) return;
 
+    const answerId = nextMessageId('a');
     const userMsg: ChatMessage = {
       id: nextMessageId('u'),
       role: 'user',
       text: q,
     };
 
-    setMessages((prev) => [...prev, userMsg]);
-    if (!queryText) setInput('');
+    setMessages(prev => [...prev, userMsg, { id: answerId, role: 'assistant', text: '', status: 'streaming' }]);
+    setInput('');
     setLoading(true);
+    pinnedToBottom.current = true;
     const version = ++requestVersion.current;
+    const controller = new AbortController();
+    controllerRef.current = controller;
 
     try {
-      const state = await runChatbotQuery(q);
-      if (version !== requestVersion.current) return;
-      const assistantMsg: ChatMessage = {
-        id: nextMessageId('a'),
-        role: 'assistant',
-        text: state.draftAnswer || 'No grounded response available.',
-        guardrailPassed: state.guardrailPassed,
-        verificationPassed: state.verificationPassed,
-        cacheHit: state.cacheHit,
-        citations: state.citations,
-        matchedOccupationId: state.matchedOccupationId,
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
+      for await (const event of streamChatbotQuery(q, controller.signal)) {
+        if (version !== requestVersion.current) return;
+        setMessages(prev => prev.map(m => {
+          if (m.id !== answerId) return m;
+          if (event.type === 'start') return { ...m, ...event.metadata };
+          if (event.type === 'delta') return { ...m, text: m.text + event.text };
+          return { ...m, status: 'complete' };
+        }));
+      }
     } catch {
       if (version !== requestVersion.current) return;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: nextMessageId('e'),
-          role: 'assistant',
+      setMessages(prev => prev.map(m => m.id === answerId ? {
+          ...m,
           text: 'Unable to process query right now. Please try again with an Indian occupation name.',
           guardrailPassed: true,
           verificationPassed: false,
-        },
-      ]);
+          status: 'complete',
+        } : m));
     } finally {
-      if (version === requestVersion.current) setLoading(false);
+      if (version === requestVersion.current) {
+        controllerRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
   const handleClearHistory = () => {
-    requestVersion.current++;
-    setLoading(false);
+    stopStream();
     setMessages([]);
     setExpandedSources({});
     setHighlightedCite(null);
@@ -187,8 +208,7 @@ export default function JobVisualizerChatbot({
   };
 
   const deleteMessage = (id: string) => {
-    requestVersion.current++;
-    setLoading(false);
+    if (controllerRef.current) stopStream();
     setMessages(prev => prev.filter(message => message.id !== id));
     onNotify?.('Message deleted');
   };
@@ -203,14 +223,9 @@ export default function JobVisualizerChatbot({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full text-[12px] font-medium transition-opacity hover:opacity-90"
-        style={{
-          background: palette.surface,
-          border: `1px solid ${palette.border}`,
-          color: palette.text,
-        }}
+        className="chat-launcher fixed bottom-4 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full text-[12px] font-medium transition-opacity hover:opacity-90"
       >
-        <MessageSquare size={14} style={{ color: palette.muted }} />
+        <MessageSquare size={16} />
         <span>Ask India Job Visualizer Chatbot</span>
       </button>
     );
@@ -218,7 +233,7 @@ export default function JobVisualizerChatbot({
 
   return (
     <div
-      className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[400px] h-[75vh] sm:h-[540px] z-50 flex flex-col rounded-md overflow-hidden"
+      className="chat-shell fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[420px] h-[75vh] sm:h-[580px] z-50 flex flex-col rounded-2xl overflow-hidden"
       style={{
         background: palette.panelBg,
         border: `1px solid ${palette.border}`,
@@ -227,7 +242,7 @@ export default function JobVisualizerChatbot({
     >
       {/* Header */}
       <div
-        className="px-3.5 py-2.5 border-b flex items-center justify-between shrink-0"
+        className="chat-header px-3.5 py-3 border-b flex items-center justify-between shrink-0"
         style={{ background: palette.surface, borderColor: palette.border }}
       >
         <div className="min-w-0">
@@ -235,7 +250,7 @@ export default function JobVisualizerChatbot({
             India Job Visualizer Chatbot
           </div>
           <div className="text-[10px] mt-0.5 truncate" style={{ color: palette.faint }}>
-            Grounded in project data
+            Grounded in project data · Live responses
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
@@ -281,7 +296,11 @@ export default function JobVisualizerChatbot({
       </div>}
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+      <div ref={messagesAreaRef} className="chat-messages flex-1 overflow-y-auto p-3.5 space-y-3"
+        onScroll={e => {
+          const el = e.currentTarget;
+          pinnedToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+        }}>
         {messages.length === 0 ? (
           <div className="space-y-3 pt-2">
             <p className="text-[12px] leading-relaxed" style={{ color: palette.muted }}>
@@ -293,7 +312,7 @@ export default function JobVisualizerChatbot({
                   key={chip}
                   type="button"
                   onClick={() => handleSend(chip)}
-                  className="block w-full text-left text-[11px] px-2.5 py-2 rounded transition-opacity hover:opacity-85"
+                  className="chat-chip block w-full text-left text-[11px] px-2.5 py-2 rounded-lg transition-opacity hover:opacity-85"
                   style={{
                     background: palette.surface,
                     border: `1px solid ${palette.border}`,
@@ -311,7 +330,7 @@ export default function JobVisualizerChatbot({
               return (
                 <div key={msg.id} className="flex justify-end">
                   <div
-                    className="max-w-[85%] px-3 py-2 rounded text-[12px] leading-relaxed"
+                    className="chat-user-bubble max-w-[85%] px-3 py-2 rounded-xl text-[12px] leading-relaxed"
                     style={{ background: palette.userBubble, color: palette.text }}
                   >
                     {msg.text}
@@ -328,7 +347,7 @@ export default function JobVisualizerChatbot({
             return (
               <div
                 key={msg.id}
-                className="p-3 rounded space-y-2.5 text-[12px] leading-relaxed"
+                className="chat-answer p-3 rounded-xl space-y-2.5 text-[12px] leading-relaxed"
                 style={{
                   background: palette.assistantBubble,
                   border: `1px solid ${palette.border}`,
@@ -336,7 +355,11 @@ export default function JobVisualizerChatbot({
               >
                 {/* Status Badges */}
                 <div className="flex flex-wrap items-center gap-2 text-[10px] font-medium">
-                  {isOutOfScope ? (
+                  {msg.status === 'streaming' ? (
+                    <span className="stream-status" role="status"><i /> Writing response</span>
+                  ) : msg.status === 'stopped' ? (
+                    <span className="stream-stopped">Response stopped</span>
+                  ) : isOutOfScope ? (
                     <span style={{ color: '#F87171' }}>⊘ Out of Scope</span>
                   ) : isVerified ? (
                     <span style={{ color: '#34D399' }}>✓ Grounded &amp; Verified</span>
@@ -350,25 +373,27 @@ export default function JobVisualizerChatbot({
                 </div>
 
                 {/* Answer Body */}
-                <div className="space-y-1.5" style={{ color: palette.text }}>
+                <div className={`space-y-1.5 ${msg.status === 'streaming' ? 'stream-text' : ''}`} style={{ color: palette.text }}>
                   {msg.text.split('\n').map((line, lineIdx) => {
                     if (!line.trim()) return <div key={lineIdx} className="h-1" />;
                     return (
                       <div key={lineIdx}>
                         {renderFormattedLine(
-                          line,
+                          msg.status === 'streaming' && (line.match(/\*\*/g)?.length ?? 0) % 2
+                            ? line.replace(/\*\*([^*]*)$/, '$1') : line,
                           (citeIdx) => handleCiteClick(msg.id, citeIdx),
                           palette.chipBg,
                           palette.border,
-                          palette.text,
+                          dark ? '#f3ce67' : '#795400',
                         )}
                       </div>
                     );
                   })}
+                  {msg.status === 'streaming' && <span className="stream-caret" aria-hidden="true" />}
                 </div>
 
                 {/* Locate Role on Treemap */}
-                {msg.matchedOccupationId && (
+                {msg.status !== 'streaming' && msg.matchedOccupationId && (
                   <div>
                     <button
                       type="button"
@@ -382,7 +407,7 @@ export default function JobVisualizerChatbot({
                 )}
 
                 {/* Collapsible Sources & Citations Footer */}
-                {hasCitations && (
+                {msg.status !== 'streaming' && hasCitations && (
                   <div className="pt-2 border-t" style={{ borderColor: palette.border }}>
                     <button
                       type="button"
@@ -432,17 +457,11 @@ export default function JobVisualizerChatbot({
           })
         )}
 
-        {loading && (
-          <div className="text-[11px] px-2 py-1" style={{ color: palette.faint }}>
-            Verifying against India 2027–28 dataset…
-          </div>
-        )}
-        <div ref={listEndRef} />
       </div>
 
       {/* Input Bar + Guardrail Scope Note */}
       <div
-        className="p-3 border-t shrink-0 space-y-1.5"
+        className="chat-compose p-3 border-t shrink-0 space-y-1.5"
         style={{ background: palette.surface, borderColor: palette.border }}
       >
         <form
@@ -464,19 +483,17 @@ export default function JobVisualizerChatbot({
               color: palette.text,
             }}
           />
-          <button
+          {loading ? <button type="button" className="chat-stop p-2 rounded-lg" onClick={stopStream} aria-label="Stop response">
+            <Square size={13} />
+          </button> : <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="p-1.5 rounded transition-opacity hover:opacity-80 disabled:opacity-40"
-            style={{
-              background: palette.chipBg,
-              border: `1px solid ${palette.border}`,
-              color: palette.text,
-            }}
+            className="chat-send p-2 rounded-lg transition-opacity hover:opacity-80 disabled:opacity-40"
             title="Send"
+            aria-label="Send message"
           >
             <Send size={13} />
-          </button>
+          </button>}
         </form>
         <p className="text-[10px] leading-tight" style={{ color: palette.faint }}>
           Answers use project records and estimates. Check cited sources before relying on forecasts.

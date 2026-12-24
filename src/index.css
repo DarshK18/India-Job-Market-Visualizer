@@ -104,6 +104,58 @@ body {
 .history-list { max-height: 145px; overflow-y: auto; margin-top: 8px; }
 .history-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #7893ad35; }
 .history-row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Blue, green and yellow accents across the dashboard and chat. */
+.market-app > aside { box-shadow: inset 3px 0 0 #3d8df1; }
+.metric-active {
+  background-image: linear-gradient(100deg, #297fe62e, #26be8930 72%, #edc24b1f) !important;
+  box-shadow: inset 3px 0 0 #53cfa3;
+}
+.metric-option:hover { box-shadow: inset 2px 0 0 #69a6ff; }
+.market-hero {
+  background:
+    radial-gradient(ellipse at 100% 0%, #d6aa4499, transparent 40%),
+    radial-gradient(ellipse at 72% 95%, #25ad7da6, transparent 49%),
+    radial-gradient(ellipse at 10% 0%, #286fc5, transparent 67%),
+    linear-gradient(115deg, #173e79, #164c54 65%, #68551f);
+}
+.hero-stats > span:nth-child(1) { border-color: #7bb5ff90; }
+.hero-stats > span:nth-child(2) { border-color: #64e3af90; }
+.hero-stats > span:nth-child(3) { border-color: #f3ce6790; }
+.map-heading svg { color: #56d7a7; }
+.chat-launcher {
+  color: #fff; border: 1px solid #8bc9c2;
+  background: linear-gradient(115deg, #195ba9 0%, #08775c 60%, #80600d 115%);
+  box-shadow: 0 8px 26px #092c4b55;
+  cursor: pointer;
+}
+.chat-shell { box-shadow: 0 16px 55px #081a3766, 0 0 0 1px #4ea99455; }
+.chat-header {
+  background-image: linear-gradient(110deg, #185398, #126e59 70%, #765c15) !important;
+  color: #f5fbff;
+}
+.chat-header > div:first-child > div:last-child { color: #d4efe8 !important; }
+.chat-header button { color: #f2f8ff !important; border-color: #d6e9ff55 !important; }
+.chat-user-bubble { border: 1px solid #5a9ce380; }
+.chat-answer { border-left: 3px solid #39bd91 !important; }
+.chat-chip { border-left: 3px solid #4f96ed !important; cursor: pointer; }
+.chat-chip:nth-child(3n + 2) { border-left-color: #32b98a !important; }
+.chat-chip:nth-child(3n) { border-left-color: #d7ae42 !important; }
+.chat-compose { border-top-color: #4c9c8c !important; }
+.chat-send {
+  background: linear-gradient(135deg, #2676d2, #128364);
+  border: 1px solid #63b8ad; color: white; cursor: pointer;
+}
+.chat-stop { background: #85600d; color: #fff; cursor: pointer; }
+.stream-status { display: inline-flex; align-items: center; gap: 6px; color: #32ad83; }
+.stream-status i, .stream-caret {
+  display: inline-block; background: #e3bc4f; border-radius: 2px;
+  animation: stream-pulse 1s ease-in-out infinite;
+}
+.stream-status i { width: 7px; height: 7px; border-radius: 50%; }
+.stream-caret { width: 7px; height: 13px; vertical-align: text-bottom; }
+.stream-stopped { color: #bd922b; }
+@keyframes stream-pulse { 50% { opacity: .3; } }
 :focus-visible { outline: 2px solid #69a6ff; outline-offset: 2px; }
 @media (max-width: 800px) {
   .market-app { flex-direction: column; overflow-y: auto; }

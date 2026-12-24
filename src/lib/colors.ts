@@ -35,18 +35,18 @@ function piecewiseScale(stops: ColorStop[], value: number): string {
   return stops[stops.length - 1].color;
 }
 
-// Layer 1: AI Exposure (0–10) — perceptually uniform diverging scale
+// Layer 1: AI Exposure (0–10) — blue, green and gold
 const exposureStops: ColorStop[] = [
   { stop: 0, color: '#194B89' },
   { stop: 2, color: '#146C91' },
   { stop: 3, color: '#08776E' },
   { stop: 4, color: '#247D55' },
-  { stop: 5, color: '#567A32' },
-  { stop: 6, color: '#776B20' },
-  { stop: 7, color: '#886315' },
-  { stop: 8, color: '#976015' },
-  { stop: 9, color: '#9E551B' },
-  { stop: 10, color: '#A44924' },
+  { stop: 5, color: '#397C43' },
+  { stop: 6, color: '#647A24' },
+  { stop: 7, color: '#786A10' },
+  { stop: 8, color: '#856510' },
+  { stop: 9, color: '#8D650B' },
+  { stop: 10, color: '#93680A' },
 ];
 
 export function getExposureColor(score: number): string {
@@ -57,10 +57,10 @@ export const exposureStopsExport = exposureStops;
 
 // Layer 2: AI Verdict — categorical semantic palette
 const verdictColors: Record<Verdict, string> = {
-  Improved: '#0891B2',
-  Emerging: '#4F46E5',
+  Improved: '#08776E',
+  Emerging: '#245FA8',
   Disrupted: '#BE123C',
-  Insulated: '#15803D',
+  Insulated: '#247D55',
 };
 
 export function getVerdictColor(verdict: Verdict): string {
@@ -94,16 +94,16 @@ export const outlookStopsExport = outlookStops;
 
 // Layer 4: Median Pay (₹ LPA) — sequential slate-blue → warm gold, log-scaled
 const payStops: ColorStop[] = [
-  { stop: 1.5, color: '#1E293B' },
-  { stop: 2.5, color: '#334155' },
-  { stop: 4, color: '#475569' },
-  { stop: 6, color: '#64748B' },
-  { stop: 9, color: '#7C6F3F' },
-  { stop: 13, color: '#A16207' },
-  { stop: 18, color: '#CA8A04' },
-  { stop: 24, color: '#D97706' },
-  { stop: 30, color: '#EA580C' },
-  { stop: 38, color: '#F59E0B' },
+  { stop: 1.5, color: '#194B89' },
+  { stop: 2.5, color: '#205B91' },
+  { stop: 4, color: '#146C91' },
+  { stop: 6, color: '#08776E' },
+  { stop: 9, color: '#247D55' },
+  { stop: 13, color: '#397C43' },
+  { stop: 18, color: '#647A24' },
+  { stop: 24, color: '#786A10' },
+  { stop: 30, color: '#856510' },
+  { stop: 38, color: '#93680A' },
 ];
 
 export function getPayColor(lpa: number): string {
@@ -114,10 +114,10 @@ export const payStopsExport = payStops;
 
 // Layer 5: Education & Formality — categorical
 const formalityColors: Record<Formality, string> = {
-  Informal: '#78350F',
-  Casual: '#92400E',
-  'Regular Salaried': '#1E40AF',
-  'Formal White-Collar': '#4F46E5',
+  Informal: '#856510',
+  Casual: '#397C43',
+  'Regular Salaried': '#194B89',
+  'Formal White-Collar': '#08776E',
 };
 
 export function getFormalityColor(formality: Formality): string {
@@ -125,17 +125,17 @@ export function getFormalityColor(formality: Formality): string {
 }
 
 export const formalityLegendItems: { label: string; color: string }[] = [
-  { label: 'Informal · Primary', color: '#78350F' },
-  { label: 'Casual · Secondary', color: '#92400E' },
-  { label: 'Regular Salaried · Graduate', color: '#1E40AF' },
-  { label: 'Formal White-Collar · STEM PG', color: '#4F46E5' },
+  { label: 'Informal · Primary', color: formalityColors.Informal },
+  { label: 'Casual · Secondary', color: formalityColors.Casual },
+  { label: 'Regular Salaried · Graduate', color: formalityColors['Regular Salaried'] },
+  { label: 'Formal White-Collar · STEM PG', color: formalityColors['Formal White-Collar'] },
 ];
 
 export const verdictLegendItems: { label: string; color: string }[] = [
-  { label: 'Improved / Augmented', color: '#0891B2' },
-  { label: 'Emerging / AI-Native', color: '#4F46E5' },
-  { label: 'Not Improved / Disrupted', color: '#BE123C' },
-  { label: 'Physically Insulated', color: '#15803D' },
+  { label: 'Improved / Augmented', color: verdictColors.Improved },
+  { label: 'Emerging / AI-Native', color: verdictColors.Emerging },
+  { label: 'Not Improved / Disrupted', color: verdictColors.Disrupted },
+  { label: 'Physically Insulated', color: verdictColors.Insulated },
 ];
 
 // Master tile color dispatcher
