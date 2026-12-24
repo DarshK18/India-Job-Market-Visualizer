@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 
 interface Props {
   left: React.ReactNode;
@@ -22,12 +22,12 @@ export default function ResizableWorkspace({ left, right }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
   const splitRatioRef = useRef(splitRatio);
-  splitRatioRef.current = splitRatio;
+  useLayoutEffect(() => { splitRatioRef.current = splitRatio; }, [splitRatio]);
 
   const setSplit = useCallback((ratio: number) => {
     setSplitRatio(ratio);
     setExpandedPanel(null);
-    try { localStorage.setItem(STORAGE_KEY, ratio.toString()); } catch {}
+    try { localStorage.setItem(STORAGE_KEY, ratio.toString()); } catch { /* storage unavailable */ }
   }, []);
 
   const toggleExpand = useCallback((panel: 'left' | 'right') => {
@@ -57,7 +57,7 @@ export default function ResizableWorkspace({ left, right }: Props) {
         setHandleActive(false);
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
-        try { localStorage.setItem(STORAGE_KEY, splitRatioRef.current.toString()); } catch {}
+        try { localStorage.setItem(STORAGE_KEY, splitRatioRef.current.toString()); } catch { /* storage unavailable */ }
       }
     };
 

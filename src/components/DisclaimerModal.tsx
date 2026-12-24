@@ -11,6 +11,8 @@ export default function DisclaimerModal({ open, onClose, initialTab = 'disclaime
   const [tab, setTab] = useState<'disclaimer' | 'privacy'>(initialTab);
 
   useEffect(() => {
+    // Reset the active tab when the modal opens.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (open) setTab(initialTab);
   }, [open, initialTab]);
 

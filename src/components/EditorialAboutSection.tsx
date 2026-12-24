@@ -35,7 +35,7 @@ export default function EditorialAboutSection({ dark }: EditorialAboutSectionPro
             About this tool
           </h2>
           <p>
-            This is a research tool that visualizes 180+ Indian occupations structured on NCO-2015 job codes and
+            This is a research tool that visualizes 180 Indian occupations structured on NCO-2015 job codes and
             calibrated to MoSPI PLFS (2025–Oct 2026), QBUSE (Nov 2026), NITI Aayog, the Dec 2026 Parliamentary AI
             Report, and FICCI-EY 2026 — covering 64.33 Crore workers across India&apos;s 147.7 Crore population.
             Each rectangle&apos;s area is proportional to total employment. Color shows the selected metric — toggle

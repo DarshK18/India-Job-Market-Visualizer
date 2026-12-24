@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type { Occupation, Year } from '../types';
 import { getVerdictColor } from '../lib/colors';
-import { formatWorkforce, formatPercent, formatPay } from '../lib/format';
+import { formatWorkforce, formatPercent } from '../lib/format';
 import NationalBenchmarksBar from './NationalBenchmarksBar';
 
 interface AnalyticsViewProps {
@@ -15,7 +15,6 @@ interface AnalyticsViewProps {
 export default function AnalyticsView({ occupations, year, onSelect, onBackToMap }: AnalyticsViewProps) {
   const getExposure = (o: Occupation) => (year === 2027 ? o.aiExposure2027 : o.aiExposure2028);
   const getVerdict = (o: Occupation) => (year === 2027 ? o.verdict2027 : o.verdict2028);
-  const getOutlook = (o: Occupation) => (year === 2027 ? o.hiringOutlook2027 : o.hiringOutlook2028);
 
   // Scatter plot dimensions
   const W = 560;
@@ -36,7 +35,7 @@ export default function AnalyticsView({ occupations, year, onSelect, onBackToMap
     const map = new Map<string, { sum: number; count: number; workforce: number }>();
     for (const o of occupations) {
       const existing = map.get(o.sector) || { sum: 0, count: 0, workforce: 0 };
-      existing.sum += getOutlook(o) * o.workforceCrore;
+      existing.sum += (year === 2027 ? o.hiringOutlook2027 : o.hiringOutlook2028) * o.workforceCrore;
       existing.count += 1;
       existing.workforce += o.workforceCrore;
       map.set(o.sector, existing);

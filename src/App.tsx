@@ -1,9 +1,12 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useToastStack } from './components/useToastStack';
+import { Moon, Sun, Layers3 } from 'lucide-react';
+import { InsightCarousel, Odometer, TextDecoder } from './components/VisualEffects';
 import type { Year, ActiveLayer, AreaScale, Occupation, TooltipData } from './types';
 import { INDIA_OCCUPATIONS } from './data/indiaOccupations';
 import { getTotalWorkforce } from './utils/metrics';
 import { formatWorkforce, formatPay, formatPercent, getMetricValue } from './lib/format';
-import { getVerdictColor, verdictLabels, verdictLegendItems, formalityLegendItems } from './lib/colors';
+import { getVerdictColor, verdictLabels, verdictLegendItems, formalityLegendItems, exposureStopsExport } from './lib/colors';
 import { exportPromptMd } from './lib/exportMd';
 import CanvasTreemap from './components/CanvasTreemap';
 import EditorialAboutSection from './components/EditorialAboutSection';
@@ -27,8 +30,8 @@ const TIERS = [
 ];
 
 const DARK = {
-  bg: '#121316', border: '#26282E', text: '#E5E7EB',
-  muted: '#9CA3AF', faint: '#6B7280', inputBg: '#1A1C20', hover: '#1E2024',
+  bg: '#0C1523', border: '#29374B', text: '#EAF2FF',
+  muted: '#A4B4CA', faint: '#8495AC', inputBg: '#142033', hover: '#20324B',
 };
 const LIGHT = {
   bg: '#F8F9FA', border: '#E5E7EB', text: '#1F2937',
@@ -98,7 +101,7 @@ function getBarTiers(layer: ActiveLayer): { label: string; min: number; max: num
 function ColorLegend({ layer, theme }: { layer: ActiveLayer; theme: typeof DARK }) {
   if (layer === 'exposure') return (
     <div>
-      <div className="h-1.5 rounded-sm" style={{ background: 'linear-gradient(to right, #14532D, #15803D, #0F766E, #4D7C0F, #A16207, #CA8A04, #C2410C, #EA580C, #B91C1C, #DC2626)' }} />
+      <div className="h-1.5 rounded-sm" style={{ background: `linear-gradient(to right, ${exposureStopsExport.map(s => `${s.color} ${s.stop * 10}%`).join(', ')})` }} />
       <div className="flex justify-between text-[9px] mt-0.5" style={{ color: theme.faint }}><span>0</span><span>5</span><span>10</span></div>
     </div>
   );
@@ -145,7 +148,24 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(() => {
+    try { return localStorage.getItem('market-theme') !== 'light'; } catch { return true; }
+  });
+  const [wipe, setWipe] = useState(false);
+  const { notify, stack } = useToastStack();
+  useEffect(() => {
+    try { localStorage.setItem('market-theme', dark ? 'dark' : 'light'); } catch { /* storage unavailable */ }
+  }, [dark]);
+  useEffect(() => {
+    if (!wipe) return;
+    const timer = window.setTimeout(() => setWipe(false), 650);
+    return () => window.clearTimeout(timer);
+  }, [wipe]);
+  const toggleTheme = () => {
+    setDark(value => !value);
+    setWipe(true);
+    notify(dark ? 'Light theme enabled' : 'Dark theme enabled');
+  };
   const [tierFilter, setTierFilter] = useState<string | null>(null);
 
   const theme = dark ? DARK : LIGHT;
@@ -229,7 +249,7 @@ export default function App() {
   const showRoleDetail = !!selectedOccupation;
 
   return (
-    <div className="h-screen min-h-[680px] flex overflow-hidden" style={{ background: theme.bg, color: theme.text, fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}>
+    <div className={`market-app ${dark ? 'theme-dark' : 'theme-light'} h-screen flex overflow-hidden`} style={{ background: theme.bg, color: theme.text }}>
       {/* ── Left Sidebar (270px) ── */}
       <aside className="w-[270px] shrink-0 flex flex-col overflow-y-auto border-r" style={{ borderColor: theme.border }}>
         {showRoleDetail && selectedOccupation ? (
@@ -329,11 +349,12 @@ export default function App() {
           </div>
         ) : (
           /* ── Summary View ── */
-          <div className="p-4 space-y-4">
+          <div className="sidebar-content p-4 space-y-4">
             {/* Title */}
             <div>
               <div className="flex items-baseline justify-between gap-2">
                 <h1 className="text-[15px] font-semibold leading-tight" style={{ color: theme.text }}>India Job Market Visualizer</h1>
+                <button onClick={toggleTheme} className="theme-button shrink-0" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>{dark ? <Sun size={15} /> : <Moon size={15} />}</button>
                 <a
                   href="https://github.com/DarshK18/India-Job-Market-Visualizer.git"
                   target="_blank"
@@ -344,7 +365,7 @@ export default function App() {
                   GitHub
                 </a>
               </div>
-              <p className="text-[10px] mt-1" style={{ color: theme.faint }}>180+ occupations · 64.3 Cr workforce · 2027–28</p>
+              <p className="text-[10px] mt-1" style={{ color: theme.faint }}>{INDIA_OCCUPATIONS.length} occupations · {totalWorkforce.toFixed(2)} Cr workforce · 2027–28</p>
             </div>
 
             {/* Metric selector */}
@@ -394,11 +415,11 @@ export default function App() {
             <div className="space-y-1.5">
               <div className="flex justify-between text-[11px]">
                 <span style={{ color: theme.muted }}>Total Jobs</span>
-                <span style={{ color: theme.text }}>{totalWorkforce.toFixed(2)} Cr <span style={{ color: theme.faint }}>of 147.7 Cr</span></span>
+                <span style={{ color: theme.text }}><Odometer value={totalWorkforce.toFixed(2)} /> Cr <span style={{ color: theme.faint }}>of 147.7 Cr</span></span>
               </div>
               <div className="flex justify-between text-[11px]">
                 <span style={{ color: theme.muted }}>Weighted Avg</span>
-                <span style={{ color: theme.text }}>{weightedAvg}</span>
+                <span style={{ color: theme.text }}><Odometer value={weightedAvg} /></span>
               </div>
             </div>
 
@@ -458,7 +479,6 @@ export default function App() {
                 GitHub
               </a>
               <button onClick={() => exportPromptMd(INDIA_OCCUPATIONS, year)} className="hover:opacity-80 transition-opacity" style={{ color: theme.faint }}>Export</button>
-              <button onClick={() => setDark(!dark)} className="hover:opacity-80 transition-opacity" style={{ color: theme.faint }}>{dark ? 'Light' : 'Dark'}</button>
             </div>
           </div>
         )}
@@ -466,7 +486,21 @@ export default function App() {
 
       {/* ── Right Main Area ── */}
       <main className="flex-1 h-full overflow-y-auto relative">
-        <div className="h-full min-h-[640px] relative">
+        <section className="market-hero">
+          <div className="hero-copy">
+            <div className="hero-kicker"><span className="live-dot" /> INDIA LABOUR INTELLIGENCE</div>
+            <h2><TextDecoder text="Job Market Explorer" /></h2>
+            <p>Explore occupations, AI exposure and hiring projections across India.</p>
+            <div className="hero-stats">
+              <span><b><Odometer value={String(INDIA_OCCUPATIONS.length)} /></b> roles</span>
+              <span><b><Odometer value={totalWorkforce.toFixed(2)} /></b> Cr workers</span>
+              <span><b>{year}</b> forecast</span>
+            </div>
+          </div>
+          <InsightCarousel activeLayer={activeLayer} onLayer={layer => { setActiveLayer(layer); notify('Map layer updated'); }} />
+        </section>
+        <div className="map-heading"><div><Layers3 size={16} /><strong>Workforce map</strong></div><span>Select a tile to inspect a role</span></div>
+        <div className="map-canvas relative">
           <CanvasTreemap
             occupations={filteredOccupations}
             activeLayer={activeLayer}
@@ -502,7 +536,9 @@ export default function App() {
         )}
       </main>
 
-      <JobVisualizerChatbot onSelectOccupation={handleSelect} dark={dark} />
+      <JobVisualizerChatbot onSelectOccupation={handleSelect} dark={dark} onNotify={notify} />
+      {wipe && <div aria-hidden="true" className={`theme-wipe ${dark ? 'wipe-dark' : 'wipe-light'}`} />}
+      {stack}
     </div>
   );
 }

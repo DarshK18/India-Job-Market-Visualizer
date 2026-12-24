@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { TrendingDown, Sparkles, Shield, TrendingUp, ArrowRight } from 'lucide-react';
 import type { Occupation, Year } from '../types';
 import { getOutlookColor, getExposureColor } from '../lib/colors';
-import { formatWorkforce, formatPay, formatPercent } from '../lib/format';
+import { formatWorkforce, formatPay } from '../lib/format';
 
 interface Props {
   occupations: Occupation[];

@@ -37,16 +37,16 @@ function piecewiseScale(stops: ColorStop[], value: number): string {
 
 // Layer 1: AI Exposure (0–10) — perceptually uniform diverging scale
 const exposureStops: ColorStop[] = [
-  { stop: 0, color: '#14532D' },
-  { stop: 2, color: '#15803D' },
-  { stop: 3, color: '#0F766E' },
-  { stop: 4, color: '#4D7C0F' },
-  { stop: 5, color: '#A16207' },
-  { stop: 6, color: '#CA8A04' },
-  { stop: 7, color: '#C2410C' },
-  { stop: 8, color: '#EA580C' },
-  { stop: 9, color: '#B91C1C' },
-  { stop: 10, color: '#DC2626' },
+  { stop: 0, color: '#194B89' },
+  { stop: 2, color: '#146C91' },
+  { stop: 3, color: '#08776E' },
+  { stop: 4, color: '#247D55' },
+  { stop: 5, color: '#567A32' },
+  { stop: 6, color: '#776B20' },
+  { stop: 7, color: '#886315' },
+  { stop: 8, color: '#976015' },
+  { stop: 9, color: '#9E551B' },
+  { stop: 10, color: '#A44924' },
 ];
 
 export function getExposureColor(score: number): string {
