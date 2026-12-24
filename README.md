@@ -36,6 +36,8 @@ Crop profiles are qualitative examples nested under the broader tracked occupati
 
 ## Chatbot and data
 
+The dashboard includes qualitative AI agent impact scenarios for each sector and occupation, with references to Anthropic’s agent skills, Claude Code practices and Economic Index. Agent adoption varies by employer. The scenarios do not automatically change exposure scores or workforce estimates.
+
 The chatbot matches questions to tracked occupation records and builds responses directly from their fields. It includes a link to the matching record and a citation panel. Questions without a confident match receive a request for a specific role. Explicit policy acronyms can return the corresponding project reference text.
 
 Answers run locally without API keys or external model calls. The interface streams the grounded answer in small chunks as it is displayed. The browser stores up to 100 cached answers for 24 hours and up to 100 recent chat messages. Clearing history also clears the answer cache. Browser storage can be cleared in browser settings.

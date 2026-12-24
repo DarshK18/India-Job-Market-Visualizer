@@ -8,7 +8,17 @@ const { getAgricultureOverview } = await server.ssrLoadModule('/src/data/agricul
 const { INDIA_OCCUPATIONS } = await server.ssrLoadModule('/src/data/indiaOccupations.ts');
 const { runChatbotQuery } = await server.ssrLoadModule('/src/chatbot/graph.ts');
 const { streamChatbotQuery } = await server.ssrLoadModule('/src/chatbot/stream.ts');
+const { getAgentImpact, isAgentQuestion } = await server.ssrLoadModule('/src/data/agentImpact.ts');
 after(async () => { await server.close(); });
+
+test('agent impact covers sectors and backend workflows', async () => {
+  assert.ok(INDIA_OCCUPATIONS.every(o => getAgentImpact(o).workflow && getAgentImpact(o).effect));
+  assert.equal(isAgentQuestion('Claude slash commands ka backend impact'), true);
+  const backend = INDIA_OCCUPATIONS.find(o => /backend architect/i.test(o.title));
+  assert.match(getAgentImpact(backend).workflow, /API/);
+  const answer = await runChatbotQuery('How do agents affect the Staff Backend Architect?');
+  assert.match(answer.draftAnswer, /Agent workflow impact/);
+});
 
 test('crop profiles belong to tracked parents without changing workforce totals', () => {
   assert.equal(INDIA_OCCUPATIONS.length, 180);

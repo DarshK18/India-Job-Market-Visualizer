@@ -243,6 +243,13 @@ body {
 .map-color-key > div { width: min(230px, 55%); }
 .map-color-key > div > .flex { flex-wrap: wrap; }
 .theme-light .crop-kicker { color: #18764e; }
+.agent-brief { margin: 14px 20px 0; border: 1px solid var(--line); border-left: 3px solid #45d4a3; border-radius: 12px; background: var(--surface); color: var(--ink); }
+.agent-brief summary { display: flex; align-items: center; gap: 9px; padding: 12px 15px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.agent-brief summary svg { color: #45d4a3; }
+.agent-brief summary span { margin-left: auto; font-size: 11px; color: var(--subtle); }
+.agent-brief-body { padding: 0 15px 15px; font-size: 13px; color: var(--subtle); line-height: 1.6; }
+.agent-brief-body > p { margin: 8px 0; }
+.agent-sources { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   .theme-wipe, .stream-status i, .stream-caret { animation: none !important; }
 }
