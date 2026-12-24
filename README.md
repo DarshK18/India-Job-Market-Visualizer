@@ -2,6 +2,12 @@
 
 Explore India's tracked occupations through an interactive workforce treemap. Switch between AI exposure, verdict, hiring outlook, median pay and education, then select a tile to inspect its record.
 
+[GitHub repository](https://github.com/DarshK18/India-Job-Market-Visualizer)
+
+## LLM-powered coloring
+
+The visualizer displays project exposure estimates using the color scales in [src/lib/colors.ts](https://github.com/DarshK18/India-Job-Market-Visualizer/blob/main/src/lib/colors.ts). Blue, green and yellow distinguish values along the exposure and pay scales. The displayed scores are stored in the [occupation dataset](https://github.com/DarshK18/India-Job-Market-Visualizer/tree/main/src/data/).
+
 ## Run locally
 
 ```bash
